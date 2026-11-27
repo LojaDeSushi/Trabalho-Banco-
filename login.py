@@ -2,21 +2,25 @@ import teste
 
 def MenuLogin():
     print("-------- Menu inicial ---------\n")
-    print("[1] - Fazer login\n[2] - Cadastro\n")
+    print("[1] - Fazer login\n[2] - Cadastro\n[3] - Adminstração\n")
     resp = 0
     while resp < 1 or resp > 2:
         resp = int(input("Sua escolha: "))
 
     if resp == 1:
-        usuario = teste.login()
+        usuario = teste.loginUsu()
         MenuOps(usuario)
 
     if resp == 2:
         usuario = teste.cadastro()
         MenuOps(usuario)
 
+    if resp == 3:
+        usuario = teste.loginAdm()
+
     return usuario
 
+#------------Menu Cliente------------
 def MenuOps(NomePerfil):
     print(f"\n-------- Pagina de {NomePerfil} --------")
     while True:

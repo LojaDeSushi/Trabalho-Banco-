@@ -2,16 +2,16 @@ import addons as addons
 import mariadb
 import conexao
 
-def login(NomePerfil, senha):
+def loginUsu(NomePerfil, senha):
     conn = conexao.conection()
     cursor = conn.cursor()
     try:
         id_usu = BuscaIdUsu(NomePerfil)
         if id_usu is None:
-            print("Pefil não existe")
-            return
+            print("Perfil não existe")
+            return None
 
-        cursor.execute("SELECT senha, nome FROM usuarios WHERE NomePerfil = ?", (NomePerfil,))
+        cursor.execute("SELECT senha, nome FROM usuarios WHERE UsuID = ?", (id_usu,))
         verdadeira = cursor.fetchone()
         verifica = addons.DesCripto(senha, verdadeira[0])
         if verifica is False:
@@ -20,8 +20,34 @@ def login(NomePerfil, senha):
 
         else:
             print(f"Bem vindo {verdadeira[1]}")
-            return NomePerfil
-        
+            return "usuario"
+
+    except mariadb.Error as e:
+        print(f"Erro: {e}")
+
+    conn.close()
+
+def loginAdm(Nome, senha):
+    conn = conexao.conection()
+    cursor = conn.cursor()
+
+    try:
+        id_adm = BuscaIdAdm(Nome)
+        if id_adm is None:
+            print("Adm inexistente")
+            return None
+
+        cursor.execute("SELECT senha, nome FROM Admin WHERE AdmID = ?", (id_adm,))
+        verdadeira = cursor.fetchone()
+        verifica = addons.DesCripto(senha, verdadeira[0])
+        if verifica is False:
+            print("Senha errada")
+            return
+
+        else:
+            print(f"Bem vindo {verdadeira[1]}")
+            return "adm"
+
     except mariadb.Error as e:
         print(f"Erro: {e}")
         
@@ -84,7 +110,24 @@ def BuscaIdUsu(NomePerfil):
         print(f"Erro: {e}")
 
     conn.close()
-    
+
+
+def BuscaIdAdm(Nome):
+    conn = conexao.conection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT AdmID FROM Admin WHERE nome = ?", (Nome,))
+        adm_id = cursor.fetchone()
+
+        if adm_id is None:
+            return None
+        return adm_id[0]
+
+    except mariadb.Error as e:
+        print(f"Erro: {e}")
+
+    conn.close()
+
 
 def BuscaNomeUsu(id_usu):
     conn = conexao.conection()
@@ -143,6 +186,7 @@ def BuscaNomeGrupo(GrupoID, NomePerfil):
 
     conn.close()
 
+
 def PedidoAmizade(NomePerfil, amigo2):
     id_a1 = BuscaIdUsu(NomePerfil)
     id_a2 = BuscaIdUsu(amigo2)
@@ -165,6 +209,7 @@ def PedidoAmizade(NomePerfil, amigo2):
         print(f"Erro: {e}")
 
     conn.close()
+
 
 def ListaPedidosAmizade(NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
@@ -190,6 +235,7 @@ def ListaPedidosAmizade(NomePerfil):
         print(f"Erro: {e}")
 
         conn.close()
+
 
 def FazerAmizade(NomePerfil, amigo):
     id_usu = BuscaIdUsu(NomePerfil)
@@ -238,6 +284,7 @@ def VerfAmizade(amigo1, amigo2):
 
     conn.close()
 
+
 def ListaAmigos(NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
 
@@ -263,6 +310,7 @@ def ListaAmigos(NomePerfil):
 
     conn.close()
 
+
 def ListaGrupos(NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
 
@@ -284,6 +332,7 @@ def ListaGrupos(NomePerfil):
         print(f"Erro: {e}")
 
     conn.close()
+
 
 def CriaGrupos(NomeGrupo, NomePerfil):
     id_usuAdd = BuscaIdUsu(NomePerfil)
@@ -314,6 +363,7 @@ def CriaGrupos(NomeGrupo, NomePerfil):
      #add o criador ao grupo
     
     conn.close()
+
 
 def AddUsuGrupo(NomeGrupo, NomePerfilAdd, Tipo, NomePerfilAdm):
     id_usuAdd = BuscaIdUsu(NomePerfilAdd)

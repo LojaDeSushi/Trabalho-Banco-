@@ -9,11 +9,18 @@ def cadastro():
 
     return base.AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, Senha)
 
-def login():
+def loginUsu():
     NomePerfil = input("Seu Nome de Perfil: ")
     Senha = input("Sua senha: ")
 
-    return base.login(NomePerfil, Senha)
+    return base.loginUsu(NomePerfil, Senha)
+
+def loginAdm():
+    Nome = input("Seu Nome: ")
+    Senha = input("Sua senha: ")
+
+    return base.loginAdm(Nome, Senha)
+
 
 def CriaGrupo(NomePerfil):
     print("--- Criar grupo? ---\n")
