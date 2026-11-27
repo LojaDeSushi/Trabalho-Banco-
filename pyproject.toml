@@ -1,0 +1,8 @@
+[project]
+name = "trabalho"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "bcrypt>=5.0.0",
+    "mariadb>=1.1.15",
+]

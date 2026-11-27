@@ -1,0 +1,68 @@
+import teste
+
+def MenuLogin():
+    print("-------- Menu inicial ---------\n")
+    print("[1] - Fazer login\n[2] - Cadastro\n")
+    resp = 0
+    while resp < 1 or resp > 2:
+        resp = int(input("Sua escolha: "))
+
+    if resp == 1:
+        usuario = teste.login()
+        MenuOps(usuario)
+
+    if resp == 2:
+        usuario = teste.cadastro()
+        MenuOps(usuario)
+
+    return usuario
+
+def MenuOps(NomePerfil):
+    print(f"\n-------- Pagina de {NomePerfil} --------")
+    while True:
+        print("[1] - Caixa de entrada\n[2] - Ver mensagem\n[3] - Enviar mensagem\n[4] - Pedidos de amizade\n[5] - Mandar pedido de amizade\n[6] - Lista\n[7] - Denunciar\n[99] - Sair")
+        resp = int(input("Sua escolha: "))
+
+        if resp == 99:
+            break
+        
+        if resp == 1:
+            teste.NovasMsgGr(NomePerfil)
+            teste.NovasMsgPriv(NomePerfil)
+
+        if resp == 2:
+            tipo = int(input("[1] - Grupos\n[2] - Privadas\nQual? "))
+            if tipo == 1:
+                teste.SeeMensagensGr(NomePerfil)
+            if tipo == 2:
+                teste.SeeMensagensPriv(NomePerfil)
+
+        if resp == 3:
+            tipo = int(input("Enviar mensagens!\n[1] - Grupos\n[2] - Privadas\nQual? "))
+            if tipo == 1:
+                teste.SendMensagemGr(NomePerfil)
+            if tipo == 2:
+                teste.SendMensagemPriv(NomePerfil)
+
+        if resp == 4:
+            teste.VerListaPedidos(NomePerfil)
+            teste.FazerAmizade(NomePerfil)
+
+        if resp == 5:
+            teste.MandarPedidoAmigos(NomePerfil)
+
+        if resp == 6:
+            teste.ListaAmigos(NomePerfil)
+            teste.ListaGrupos(NomePerfil)
+
+        if resp == 7:
+            teste.Denuncias(NomePerfil)
+
+        input("\npressione enter para voltar ao menu\n")
+    
+
+    
+def main():
+    MenuLogin()
+
+main()
