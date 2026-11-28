@@ -29,9 +29,10 @@ def AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, senha):
 
 def AddUsuGrupo(NomeGrupo, NomePerfilAdd, Tipo, NomePerfilAdm):
     id_usuAdd = BuscaIdUsu(NomePerfilAdd)
+    id_usu = BuscaIdUsu(NomePerfilAdm)
     amigos = VerfAmizade(NomePerfilAdm, NomePerfilAdd)
     id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfilAdm)
-    if id_usuAdd is None or id_usuAdm is None or amigos is False or id_grupo is None:
+    if id_usuAdd is None or id_usu is None or amigos is False or id_grupo is None:
         print("deu erro")
         return 
     
@@ -40,10 +41,11 @@ def AddUsuGrupo(NomeGrupo, NomePerfilAdd, Tipo, NomePerfilAdm):
     try:
         cursor.execute(
             "SELECT UsuID from UsuGrupo WHERE GrupoID = ? and Tipo = ? and UsuID = ?", 
-            (id_grupo, "Criador", id_usuAdm))
+            (id_grupo, "Criador", id_usu))
         
         id_usuAdm = cursor.fetchone()
         if id_usuAdm is None:
+            print("Apenas o criador pode adicionar\n")
             return
 
         cursor.execute(
@@ -168,6 +170,35 @@ def CriaGrupos(NomeGrupo, NomePerfil):
     
     conn.close()
 
+def DeletaGrupo(NomePerfil, NomeGrupo):
+    id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
+    id_usu = BuscaIdUsu(NomePerfil)
+    if id_grupo is None:
+        print("Grupo inexistente")
+        return
+
+    conn = conexao.conectionUsu()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "SELECT UsuID from UsuGrupo WHERE GrupoID = ? and Tipo = ? and UsuID = ?",
+            (id_grupo, "Criador", id_usu))
+
+        id_usuAdm = cursor.fetchone()
+        if id_usuAdm is None:
+            print("Apenas o criador do grupo pode apagar")
+            return
+
+        cursor.execute("DELETE FROM grupos WHERE GrupoID = ?", (id_grupo,))
+
+        conn.commit()
+
+    except mariadb.Error as e:
+        conn.rollback()
+        print(f"erro: {e}")
+
+    conn.close()
+
 def DenunciaGrupo(NomePerfil, denunciado, motivo):
     id_denunciante = BuscaIdUsu(NomePerfil)
     id_denunciado = BuscaIdGrupo(denunciado, NomePerfil)
@@ -217,6 +248,7 @@ def DesativaGrupo(NomeGrupo, NomePerfil): #adm ou criador
     id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
     id_usu = BuscaIdUsu(NomePerfil)
     if id_grupo is None:
+        print("Gupo inexistente")
         return
 
     conn = conexao.conectionUsu()
@@ -295,8 +327,6 @@ def ListaAmigos(NomePerfil):
             else:
                 nome = BuscaNomeUsu(amigos[0])
                 print(f"- {nome}")
-
-        print("\n")
 
     except mariadb.Error as e:
         print(f"Erro: {e}")

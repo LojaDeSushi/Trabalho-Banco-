@@ -9,11 +9,13 @@ def MenuLogin():
 
     if resp == 1:
         usuario = teste.loginUsu()
-        MenuOps(usuario)
+        if usuario is not None:
+            MenuOps(usuario)
 
     if resp == 2:
         usuario = teste.cadastro()
-        MenuOps(usuario)
+        if usuario is not None:
+            MenuOps(usuario)
 
     if resp == 3:
         usuario = teste.loginAdm()
@@ -24,7 +26,8 @@ def MenuLogin():
 def MenuOps(NomePerfil):
     print(f"\n-------- Pagina de {NomePerfil} --------")
     while True:
-        print("[1] - Caixa de entrada\n[2] - Ver mensagem\n[3] - Enviar mensagem\n[4] - Pedidos de amizade\n[5] - Mandar pedido de amizade\n[6] - Lista\n[7] - Denunciar\n[99] - Sair")
+        print("[1] - Caixa de entrada\n[2] - Ver mensagem\n[3] - Enviar mensagem\n[4] - Pedidos de amizade\n[5] - Mandar pedido de amizade\n[6] - Lista\n"
+        "[7] - Denunciar\n[8] - Criar grupo\n[9] - Deletar Grupo\n[10] - Add Pessoa Grupo\n[99] - Sair")
         resp = int(input("Sua escolha: "))
 
         if resp == 99:
@@ -65,6 +68,16 @@ def MenuOps(NomePerfil):
 
         if resp == 7: #denunciar
             teste.Denuncias(NomePerfil)
+
+        if resp == 8:
+            teste.CriaGrupo(NomePerfil)
+            teste.AddUsuGrupo(NomePerfil)
+
+        if resp == 9:
+            teste.DeletaGrupo(NomePerfil)
+
+        if resp == 10:
+            teste.AddUsuGrupo(NomePerfil)
 
         input("\npressione enter para voltar ao menu\n")
     

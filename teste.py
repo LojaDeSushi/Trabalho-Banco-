@@ -21,7 +21,15 @@ def loginAdm():
 
     return cadastro.LoginAdm(Nome, Senha)
 
-
+def DeletaGrupo(NomePerfil):
+    print("-------Deletar um Grupo?--------")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomeGrupo = input("Nome do grupo: ")
+        usuario.DeletaGrupo(NomePerfil, NomeGrupo)
+        
 def CriaGrupo(NomePerfil):
     print("--- Criar grupo? ---\n")
     resp = int(input("[99] para voltar [1] para continuar: "))
@@ -128,7 +136,13 @@ def Denuncias(NomePerfil):
 
         if resp == 1:
             denunciado = input("Nome de perfil do denunciado: ")
-            motivo = input("Motivo da denuncia: ")
+            print("Motivos: [1]")
+            motivos = int(input("Motivo da denuncia: [1]- Ofensas\n[2] - Crime de ódio\n[3] - Golpe\n[4] - Falsidade ideológica\n[5] - Ameaças\n[6] - Outros\n"))
+            if motivos > 6 or motivos < 1:
+                print("Valor invalido\n")
+                return
+            motivacao = ['Ofensas', 'Crimes de ódio', 'Golpe', 'Falsidade ideológica','Ameaças','outros']
+            motivo = motivacao[motivos - 1]
             return usuario.DenunciaUsu(NomePerfil, denunciado, motivo)
 
         if resp == 2:

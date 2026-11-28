@@ -5,6 +5,10 @@ def VerficaCpf(cpf):
     if todos_iguais is True:
         return False
 
+    tamanho = len(cpf)
+    if tamanho != 11:
+        return False
+
     #verf do 1° digito:
     total = 0
     mul = 10
@@ -27,6 +31,8 @@ def VerficaCpf(cpf):
         mul -= 1
 
     resto2 = (total*10)%11
+    if resto2 == 10:
+        resto2 = 0
     sdig = int(cpf[10])
     if resto2 == sdig:
         resto2 = True
