@@ -1,25 +1,25 @@
-import base
+import usuario, adm, cadastro
 
-def cadastro():
+def Cadastro():
     Nome = input("Seu nome: ")
     Sobrenome = input("Seu sobrenome: ")
     NomePerfil = input("Seu nome de Perfil: ")
     Cpf = input("Seu cpf: ")
     Senha = input("Sua senha: ")
 
-    return base.AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, Senha)
+    return usuario.AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, Senha)
 
 def loginUsu():
     NomePerfil = input("Seu Nome de Perfil: ")
     Senha = input("Sua senha: ")
 
-    return base.loginUsu(NomePerfil, Senha)
+    return cadastro.LoginUsu(NomePerfil, Senha)
 
 def loginAdm():
     Nome = input("Seu Nome: ")
     Senha = input("Sua senha: ")
 
-    return base.loginAdm(Nome, Senha)
+    return cadastro.LoginAdm(Nome, Senha)
 
 
 def CriaGrupo(NomePerfil):
@@ -29,7 +29,7 @@ def CriaGrupo(NomePerfil):
         return
     else:
         NomeGrupo = input("Nome do grupo: ")
-        base.CriaGrupos(NomeGrupo, NomePerfil)
+        usuario.CriaGrupos(NomeGrupo, NomePerfil)
 
 def AddUsuGrupo(NomePerfil):
     print("\n--- Adicionar pessoa em grupo? ---\n")
@@ -41,7 +41,7 @@ def AddUsuGrupo(NomePerfil):
         Quantidade = int(input("Quantas pessoas add: "))
         for i in range(Quantidade):
             NomeAdd = input("Nome da pessoa a adicionar: ")
-            base.AddUsuGrupo(NomeGrupo, NomeAdd, "Participante", NomePerfil)
+            usuario.AddUsuGrupo(NomeGrupo, NomeAdd, "Participante", NomePerfil)
 
 def MandarPedidoAmigos(NomePerfil):
     print("\n--- Mandar pedido de amizade? ---\n")
@@ -51,11 +51,11 @@ def MandarPedidoAmigos(NomePerfil):
     else:
         Amigo = input("Nome de perfil do amigo: ")
 
-    base.PedidoAmizade(NomePerfil, Amigo)
+    usuario.PedidoAmizade(NomePerfil, Amigo)
 
 def VerListaPedidos(NomePerfil):
     print("\n--- Pedidos de amizade! ---\n")
-    base.ListaPedidosAmizade(NomePerfil)
+    usuario.ListaPedidosAmizade(NomePerfil)
 
 def FazerAmizade(NomePerfil):
     print("\n--- Aceitar pedido de amizade? ---\n")
@@ -64,8 +64,7 @@ def FazerAmizade(NomePerfil):
         return
     else:
         amigo = input("Nome de perfil do amigo: ")
-        base.FazerAmizade(NomePerfil, amigo)
-
+        usuario.FazerAmizade(NomePerfil, amigo)
 
 def SendMensagemPriv(NomePerfil):
     print("\n--- Enviar mensagem privada? ---\n")
@@ -77,7 +76,7 @@ def SendMensagemPriv(NomePerfil):
         Conteudo = input("Sua mensagem: ")
         for i in range(Mais):
             destinatario = input("Nome Perfil para enviar: ")
-            base.SendMensagemPriv(NomePerfil, destinatario, Conteudo)
+            usuario.SendMensagemPriv(NomePerfil, destinatario, Conteudo)
 
 def SendMensagemGr(NomePerfil):
     print("\n---Enviar mensagem em grupo? ---\n")
@@ -89,31 +88,31 @@ def SendMensagemGr(NomePerfil):
         Conteudo = input("Sua mensagem: ")
         for i in range(Mais):
             destinatario = input("Nome do grupo para enviar: ")
-            base.SendMensagemGr(NomePerfil, destinatario, Conteudo)
+            usuario.SendMensagemGr(NomePerfil, destinatario, Conteudo)
 
 def SeeMensagensPriv(NomePerfil):
     NomeAmigo = input("Nome do amigo: ")
-    base.VerMensagensPriv(NomePerfil, NomeAmigo)
+    usuario.VerMensagensPriv(NomePerfil, NomeAmigo)
 
 def SeeMensagensGr(NomePerfil):
     NomeGrupo = input("Nome do Grupo: ")
-    base.VerMensagensGr(NomeGrupo, NomePerfil)
+    usuario.VerMensagensGr(NomeGrupo, NomePerfil)
 
 def ListaAmigos(NomePerfil):
-    base.ListaAmigos(NomePerfil)
+    usuario.ListaAmigos(NomePerfil)
 
 def ListaGrupos(NomePerfil):
-    lista = base.ListaGrupos(NomePerfil)
+    lista = usuario.ListaGrupos(NomePerfil)
     print("\nLista de Grupos\n")
     for grupo in lista:
-        nome = base.BuscaNomeGrupo(grupo[0], NomePerfil)
+        nome = usuario.BuscaNomeGrupo(grupo[0], NomePerfil)
         print(f"- {nome}")
 
 def NovasMsgPriv(NomePerfil):
-    base.VerNewMensagensPriv(NomePerfil)
+    usuario.VerNewMensagensPriv(NomePerfil)
 
 def NovasMsgGr(NomePerfil):
-    base.VerNewMensagensGrupo(NomePerfil)
+    usuario.VerNewMensagensGrupo(NomePerfil)
 
 def Denuncias(NomePerfil):
     print("--- Denunciar? ---\n")
@@ -129,11 +128,11 @@ def Denuncias(NomePerfil):
         if resp == 1:
             denunciado = input("Nome de perfil do denunciado: ")
             motivo = input("Motivo da denuncia: ")
-            return base.DenunciaUsu(NomePerfil, denunciado, motivo)
+            return usuario.DenunciaUsu(NomePerfil, denunciado, motivo)
 
         if resp == 2:
             GrDenunciado = input("Nome do Grupo denunciado: ")
             motivo = input("Motivo da denuncia: ")
-            return base.DenunciaGrupo(NomePerfil, GrDenunciado, motivo)
+            return usuario.DenunciaGrupo(NomePerfil, GrDenunciado, motivo)
 
 

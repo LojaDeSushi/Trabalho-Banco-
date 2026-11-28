@@ -28,38 +28,40 @@ def MenuOps(NomePerfil):
         resp = int(input("Sua escolha: "))
 
         if resp == 99:
+            print("Byee!")
             break
         
-        if resp == 1:
+        if resp == 1: #caixa mensagem
             teste.NovasMsgGr(NomePerfil)
             teste.NovasMsgPriv(NomePerfil)
 
-        if resp == 2:
+        if resp == 2: #ver mensagens
             tipo = int(input("[1] - Grupos\n[2] - Privadas\nQual? "))
             if tipo == 1:
                 teste.SeeMensagensGr(NomePerfil)
             if tipo == 2:
                 teste.SeeMensagensPriv(NomePerfil)
 
-        if resp == 3:
+        if resp == 3: #enviar mensagem
             tipo = int(input("Enviar mensagens!\n[1] - Grupos\n[2] - Privadas\nQual? "))
             if tipo == 1:
                 teste.SendMensagemGr(NomePerfil)
             if tipo == 2:
                 teste.SendMensagemPriv(NomePerfil)
 
-        if resp == 4:
-            teste.VerListaPedidos(NomePerfil)
-            teste.FazerAmizade(NomePerfil)
+        if resp == 4: #pedidos de amizade
+            lista = teste.VerListaPedidos(NomePerfil)
+            if lista is not None:
+                teste.FazerAmizade(NomePerfil)
 
-        if resp == 5:
+        if resp == 5: #mandar pedidos de amizade
             teste.MandarPedidoAmigos(NomePerfil)
 
-        if resp == 6:
+        if resp == 6: #lista de grupos de amigos
             teste.ListaAmigos(NomePerfil)
             teste.ListaGrupos(NomePerfil)
 
-        if resp == 7:
+        if resp == 7: #denunciar
             teste.Denuncias(NomePerfil)
 
         input("\npressione enter para voltar ao menu\n")

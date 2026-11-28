@@ -1,0 +1,80 @@
+import addons as addons
+import mariadb, conexao, usuario, adm
+
+def LoginUsu(NomePerfil, senha):
+    conn = conexao.conection()
+    cursor = conn.cursor()
+    try:
+        id_usu = usuario.BuscaIdUsu(NomePerfil)
+        if id_usu is None:
+            print("Perfil não existe")
+            return None
+
+        cursor.execute("SELECT senha, nome FROM usuarios WHERE UsuID = ?", (id_usu,))
+        verdadeira = cursor.fetchone()
+        verifica = addons.DesCripto(senha, verdadeira[0])
+        if verifica is False:
+            print("Senha errada")
+            return
+
+        else:
+            print(f"Bem vindo {verdadeira[1]}")
+            return NomePerfil
+
+    except mariadb.Error as e:
+        print(f"Erro: {e}")
+
+    conn.close()
+
+
+def LoginAdm(Nome, senha):
+    conn = conexao.conectionAdm()
+    cursor = conn.cursor()
+
+    try:
+        id_adm = adm.BuscaIdAdm(Nome)
+        if id_adm is None:
+            print("Adm inexistente")
+            return None
+
+        cursor.execute("SELECT senha, nome FROM Admin WHERE AdmID = ?", (id_adm,))
+        verdadeira = cursor.fetchone()
+        verifica = addons.DesCripto(senha, verdadeira[0])
+        if verifica is False:
+            print("Senha errada")
+            return
+
+        else:
+            print(f"Bem vindo {verdadeira[1]}")
+            return Nome
+
+    except mariadb.Error as e:
+        print(f"Erro: {e}")
+        
+    conn.close()
+
+
+def AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, senha):
+    conn = conexao.conection()
+    cursor = conn.cursor()
+    try:
+        senha = addons.Cripto(senha)
+
+        if addons.VerficaCpf(Cpf) is False:
+            return "errado"
+
+        numCpf = int(Cpf)
+
+        cursor.execute(
+            "INSERT INTO usuarios (NomePerfil, nome, sobrenome, CPF, senha) VALUES(?, ?, ?, ?, ?)",
+            (NomePerfil, Nome, Sobrenome, numCpf, senha))
+        
+        conn.commit()
+        print(f"Perfil {NomePerfil} de {Nome} criado!")
+        return NomePerfil
+
+    except mariadb.Error as e:
+        conn.rollback()
+        print(f"Erro: {e}")
+
+    conn.close()
