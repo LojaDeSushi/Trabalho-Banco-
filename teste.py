@@ -7,7 +7,7 @@ def Cadastro():
     Cpf = input("Seu cpf: ")
     Senha = input("Sua senha: ")
 
-    return usuario.AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, Senha)
+    return cadastro.AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, Senha)
 
 def loginUsu():
     NomePerfil = input("Seu Nome de Perfil: ")
@@ -37,7 +37,7 @@ def AddUsuGrupo(NomePerfil):
     if resp == 99:
         return
     else:
-        NomeGrupo = input("Nome do Grupo: ")
+        NomeGrupo = input("\nNome do Grupo: ")
         Quantidade = int(input("Quantas pessoas add: "))
         for i in range(Quantidade):
             NomeAdd = input("Nome da pessoa a adicionar: ")
@@ -107,6 +107,7 @@ def ListaGrupos(NomePerfil):
     for grupo in lista:
         nome = usuario.BuscaNomeGrupo(grupo[0], NomePerfil)
         print(f"- {nome}")
+    print("\n")
 
 def NovasMsgPriv(NomePerfil):
     usuario.VerNewMensagensPriv(NomePerfil)

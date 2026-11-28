@@ -110,7 +110,7 @@ def BuscaIdGrupo(NomeGrupo, NomePerfil):
             (id_usu, NomeGrupo, "Ativo"))
         id_grupo = cursor.fetchone()
 
-        return id_grupo[0]
+        return id_grupo
 
     except mariadb.Error as e:
         print(f"Erro: {e}")
@@ -296,6 +296,8 @@ def ListaAmigos(NomePerfil):
                 nome = BuscaNomeUsu(amigos[0])
                 print(f"- {nome}")
 
+        print("\n")
+
     except mariadb.Error as e:
         print(f"Erro: {e}")
 
@@ -459,6 +461,8 @@ def SendMensagemPriv(remetente, destinatario, conteudo):
 def VerfAmizade(amigo1, amigo2):
     id_a1 = BuscaIdUsu(amigo1)
     id_a2 = BuscaIdUsu(amigo2)
+    if id_a1 == id_a2:
+        return True
     
     if id_a1 is None or id_a2 is None:
         print("Um dos amigos não existe")
@@ -573,7 +577,7 @@ def VerMensagensGr(NomeGrupo, NomePerfil):
     try:
         cursor.execute(
             "SELECT conteudo, remetente, DATE_FORMAT(criado, '%d/%m/%Y %H:%i') as hora, MsgID FROM mensagem WHERE GrDestino = ?",
-            (id_grupo,))
+            (id_grupo[0],))
 
         linhas = cursor.fetchall()
         print(f"\n-------- Conversa no Grupo {NomeGrupo} --------\n")

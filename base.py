@@ -261,6 +261,8 @@ def FazerAmizade(NomePerfil, amigo):
 def VerfAmizade(amigo1, amigo2):
     id_a1 = BuscaIdUsu(amigo1)
     id_a2 = BuscaIdUsu(amigo2)
+    if id_a1 == id_a2:
+        return True
     
     if id_a1 is None or id_a2 is None:
         print("Um dos amigos não existe")

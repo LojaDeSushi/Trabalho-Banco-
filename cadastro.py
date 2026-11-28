@@ -55,7 +55,7 @@ def LoginAdm(Nome, senha):
 
 
 def AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, senha):
-    conn = conexao.conection()
+    conn = conexao.conectionUsu()
     cursor = conn.cursor()
     try:
         senha = addons.Cripto(senha)

@@ -38,8 +38,10 @@ def MenuOps(NomePerfil):
         if resp == 2: #ver mensagens
             tipo = int(input("[1] - Grupos\n[2] - Privadas\nQual? "))
             if tipo == 1:
+                teste.ListaGrupos(NomePerfil)
                 teste.SeeMensagensGr(NomePerfil)
             if tipo == 2:
+                teste.ListaAmigos(NomePerfil)
                 teste.SeeMensagensPriv(NomePerfil)
 
         if resp == 3: #enviar mensagem
