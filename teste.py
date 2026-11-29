@@ -53,6 +53,15 @@ def CriaGrupo(NomePerfil):
         NomeGrupo = input("Nome do grupo: ")
         usuario.CriaGrupos(NomeGrupo, NomePerfil)
 
+def DesativaGrupo(NomePerfil):
+    print("-------Desativar um Grupo?--------")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomeGrupo = input("Nome do grupo: ")
+        usuario.DesativaGrupo(NomeGrupo, NomePerfil)
+
 def DeletaGrupo(NomePerfil):
     print("-------Deletar um Grupo?--------")
     resp = int(input("[99] para voltar [1] para continuar: "))
@@ -119,11 +128,12 @@ def FazerAmizade(NomePerfil):
         usuario.FazerAmizade(NomePerfil, amigo)
 
 def ListaAmigos(NomePerfil):
+    print("\n-----------Lista de amigos----------")
     usuario.ListaAmigos(NomePerfil)
 
 def ListaGrupos(NomePerfil):
     lista = usuario.ListaGrupos(NomePerfil)
-    print("\nLista de Grupos\n")
+    print("\n-----------Lista de Grupos---------")
     for grupo in lista:
         nome = usuario.BuscaNomeGrupo(grupo[0], NomePerfil)
         print(f"- {nome}")
@@ -133,12 +143,6 @@ def loginUsu():
     Senha = input("Sua senha: ")
 
     return cadastro.LoginUsu(NomePerfil, Senha)
-
-def loginAdm():
-    Nome = input("Seu Nome: ")
-    Senha = input("Sua senha: ")
-
-    return cadastro.LoginAdm(Nome, Senha)
       
 def MandarPedidoAmigos(NomePerfil):
     print("\n--- Mandar pedido de amizade? ---\n")
@@ -217,3 +221,127 @@ def VerListaPedidos(NomePerfil):
     usuario.ListaPedidosAmizade(NomePerfil)
 
 #----------------------Funções Admin----------------------
+def loginAdm():
+    Nome = input("Seu Nome: ")
+    Senha = input("Sua senha: ")
+
+    return cadastro.LoginAdm(Nome, Senha)
+
+def AddAdm():
+    print("\n--- Adicionar pessoa em grupo? ---\n")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        Quantidade = int(input("Quantas pessoas add: "))
+        for i in range(Quantidade):
+            Nome = input("Primeiro nome: ")
+            Sobrenome = input("Sobrenome: ")
+            NomeAdm = input("Nome de login: ")
+            senha = input("Senha: ")
+            cpf = input("Seu cpf (só numeros): ")
+
+            adm.AddAdmin(NomeAdm, Nome, Sobrenome, senha, cpf)
+
+def DesativaGrupoAdm():
+    print("-------Desativar um Grupo?--------")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomeGrupo = input("Nome do grupo: ")
+        adm.DesativaGrupo(NomeGrupo)
+
+def DesativaUsu():
+    print("-------Desativar um Usuário?--------")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomePerfil = input("Nome do grupo: ")
+        adm.DesativaUsu(NomePerfil)
+
+def DeletarGrupoAdm():
+    print("-------Deletar um Grupo?--------")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomeGrupo = input("Nome do grupo: ")
+        adm.DeletarGrupo(NomeGrupo)
+
+def ListaUsuarios():
+    print("\n------------Usuários------------")
+    return adm.ListaUsuarios()
+
+def ListaGruposAdm():
+    print("\n-------------Grupos-------------")
+    return adm.ListaGrupos()
+
+def MembrosGrupo():
+    print("\n---------Participantes de grupo----------\n")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomeGrupo = input("Nome do Grupo: ")
+        return adm.MembrosGrupos(NomeGrupo)
+
+def GrDenunciados():
+    print("\n-----------Grupos com mais de 3 denuncias-----------")
+    adm.GrupoDenuncia()
+
+def PessoasDenunciadas():
+    print("\n-----------Pessoas com mais de 3 denuncias-----------")
+    adm.PessoasDenuncia()
+
+def PercentualMsg():
+    print("\n------------ Porcentagem de mensagens-----------")
+    adm.PercentualMsg()
+
+def MaisAmigo():
+    print("\n----------- Pessoa com mais amigos -----------")
+    adm.MaisAmigos()
+
+def MotivosGrupos():
+    print("\n-----------Motivos de denuncia de grupos---------")
+    adm.MotivosDenunciaGrupos()
+
+def MotivosPessoas():
+    print("\n-----------Motivos de denuncia de pessoas--------")
+    adm.MotivosDenunciaPessoas()
+
+def QuantiPessoasGrupo():
+    print("\n-----------Quantidade de pessoas nos grupos----------")
+    adm.QuantiPessoasGrupo()
+
+def MaisGrupos():
+    print("\n-----------Pessoas em mais grupos-------------")
+    adm.PessoasMaisGrupos()
+
+def PessoaInativa():
+    print("\n------------Pessoa mais inativa------------")
+    adm.PessoaTempoMsg()
+
+def TempoMsgPessoa():
+    print("\n------------Quantas mensagens recebidas/enviadas em um tempo p/ pessoa---------")
+    NomePerfil = input("Nome de perfil da pessoa: ")
+    Inicio = input("aaaa-mm-dd de inicio do periodo: ")
+    Fim = input("aaaa-mm-dd de final do periodo: ")
+    adm.MsgPessoaTempo(NomePerfil, Inicio, Fim)
+
+def RemovePessoaGrupo():
+    print("\n-----------Remover pessoa de grupo? ---------\n")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomeGrupo = input("Nome do Grupo: ")
+        adm.MembrosGrupos(NomeGrupo)
+        UsuRemover = input("Nome da pessoa: ")
+        confirma = int(input("[1] remover essa pessoa [2] voltar: "))
+        if confirma == 2:
+            return
+        else:
+            return adm.RemoveUsuGrupo(NomeGrupo, UsuRemover)
+

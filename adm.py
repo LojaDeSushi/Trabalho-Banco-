@@ -11,7 +11,7 @@ def AddAdmin(NomeAdm, Nome, Sobrenome, senha, cpf):
         if addons.VerficaCpf(cpf) is False:
             return "Cpf errado"
 
-        cursor.execute("INSERT INTO Admin (NomeAdm, senha, cpf, nome, sobrenome) VALUES (?, ?)", (NomeAdm, senha, cpf, Nome, Sobrenome))
+        cursor.execute("INSERT INTO Admin (NomeAdm, senha, cpf, nome, sobrenome) VALUES (?, ?, ?, ?, ?)", (NomeAdm, senha, cpf, Nome, Sobrenome))
 
         conn.commit()
         print(f"Perfil de adminstrador {NomeAdm} de {Nome} criado!")
@@ -22,11 +22,11 @@ def AddAdmin(NomeAdm, Nome, Sobrenome, senha, cpf):
 
     conn.close()
 
-def BuscaIdAdm(Nome):
+def BuscaIdAdm(NomeAdm):
     conn = conexao.conectionAdm()
     cursor = conn.cursor()
     try:
-        cursor.execute("SELECT AdmID FROM Admin WHERE nome = ?", (Nome,))
+        cursor.execute("SELECT AdmID FROM Admin WHERE NomeAdm = ?", (NomeAdm,))
         adm_id = cursor.fetchone()
 
         if adm_id is None:
@@ -73,7 +73,7 @@ def BuscaIdGrupo(NomeGrupo):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT GrupoID from grupos WHERE NomeGrupo = ? AND g.status = ?",
+            "SELECT GrupoID from grupos WHERE NomeGrupo = ? AND status = ?",
             (NomeGrupo, "Ativo"))
         id_grupo = cursor.fetchone()
 
@@ -100,6 +100,26 @@ def BuscaNomeGrupo(GrupoID):
 
     conn.close()
 
+def DeletarGrupo(NomeGrupo):
+    id_grupo = BuscaIdGrupo(NomeGrupo)
+    if id_grupo is None:
+        print("Grupo inexistente")
+        return
+
+    conn = conexao.conectionAdm()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("DELETE FROM grupos WHERE GrupoID = ?", (id_grupo,))
+
+        conn.commit()
+        print(f"Grupo {NomeGrupo} deletado!")
+        
+    except mariadb.Error as e:
+        conn.rollback()
+        print(f"erro: {e}")
+
+    conn.close()
+
 def DesativaUsu(NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
     if id_usu is None:
@@ -117,23 +137,14 @@ def DesativaUsu(NomePerfil):
 
     conn.close()
 
-def DesativaGrupo(NomeGrupo, NomePerfil):
-    id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
-    id_usu = BuscaIdUsu(NomePerfil)
+def DesativaGrupo(NomeGrupo):
+    id_grupo = BuscaIdGrupo(NomeGrupo)
     if id_grupo is None:
         return
 
     conn = conexao.conectionAdm()
     cursor = conn.cursor()
     try:
-        cursor.execute(
-            "SELECT UsuID from UsuGrupo WHERE GrupoID = ? and Tipo = ? and UsuID = ?", 
-            (id_grupo, "Criador", id_usu))
-                
-        id_usuAdm = cursor.fetchone()
-        if id_usuAdm is None:
-            return
-        
         cursor.execute("UPDATE grupos SET status = ? WHERE GrupoID = ?", ("Inativo", id_grupo))
 
         cursor.commit()
@@ -141,6 +152,57 @@ def DesativaGrupo(NomeGrupo, NomePerfil):
     except mariadb.Error as e:
         print(f"Error: {e}")
 
+    conn.close()
+
+def GrupoDenuncia():
+    conn = conexao.conectionAdm()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT g.GrupoID, g.NomeGrupo, COUNT(d.GrDenunciado) as quanti " \
+        "FROM grupos g " \
+        "JOIN denuncia d ON d.GrDenunciado = g.GrupoID " \
+        "GROUP BY g.GrupoID, g.NomeGrupo " \
+        "HAVING quanti > 3 " \
+        "ORDER BY quanti DESC")
+
+        grupos = cursor.fetchall()
+        for grupo in grupos:
+            print(f"id {grupo[0]} - {grupo[1]} | Denuncias = {grupo[2]}")
+
+
+    except mariadb.Error as e:
+        print(f"erro: {e}")
+    
+    conn.close()
+
+def ListaGrupos():
+    conn = conexao.conectionUsu()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "SELECT GrupoID, NomeGrupo, status FROM grupos ")
+
+        lista = cursor.fetchall()
+        for grupo in lista:
+            print(f"id {grupo[0]}- {grupo[1]} | status = {grupo[2]}")
+
+    except mariadb.Error as e:
+        print(f"Erro: {e}")
+
+    conn.close()
+
+def ListaUsuarios():
+    conn = conexao.conection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM usuarios")
+        coluna = cursor.fetchall()
+        for pessoa in coluna:
+            print(f"ID:{pessoa[0]}, Nome de perfil: {pessoa[1]} Nome: {pessoa[2]} {pessoa[3]} | Status = {pessoa[6]}")
+            
+    except mariadb.Error as e:
+        print(f"Erro: {e}")
+        
     conn.close()
 
 def MembrosGrupos(NomeGrupo):
@@ -155,46 +217,6 @@ def MembrosGrupos(NomeGrupo):
         for pessoa in pessoas:
             nome = BuscaNomeUsu(pessoa[0])
             print(f"{nome}")
-
-    except mariadb.Error as e:
-        print(f"erro: {e}")
-
-    conn.close()
-
-def RemoveUsuGrupo(NomeGrupo, NomePerfil):
-    id_usu = BuscaIdUsu(NomePerfil)
-    id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
-    if id_grupo is None:
-        return
-
-    conn = conexao.conectionAdm()
-    cursor = conn.cursor()
-    try:
-        cursor.execute("DELETE FROM UsuGrupo WHERE GrupoID = ? and UsuID = ?", (id_grupo, id_usu))
-
-        conn.commit()
-
-    except mariadb.Error as e:
-        conn.rollback()
-        print(f"Erro: {e}")
-
-    conn.close()
-
-def PercentualMsg():
-    conn = conexao.conectionAdm()
-    cursor = conn.cursor()
-    try:
-        cursor.execute("SELECT cx.UsuID, COUNT(DISTINCT cx.MsgID) as quanti, ROUND(100.0 * COUNT(DISTINCT cx.MsgID)/ SUM(COUNT(DISTINCT cx.MsgID)) OVER (), 2) AS percentual " \
-        "FROM CaixaMensagem cx " \
-        "JOIN mensagem m ON cx.MsgID = m.MsgID " \
-        "WHERE m.remetente <> cx.UsuID " \
-        "GROUP BY cx.UsuID " \
-        "ORDER BY quanti DESC")
-
-        lista = cursor.fetchall()
-        for pessoa in lista:
-            nome = BuscaNomeUsu(pessoa[0])
-            print(f"id {pessoa[0]}- {nome} | Quantidade recebida = {pessoa[1]} | Porcentagem = {pessoa[2]}%\n")
 
     except mariadb.Error as e:
         print(f"erro: {e}")
@@ -221,25 +243,87 @@ def MaisAmigos():
 
     conn.close()
 
-def QuantiPessoasGrupo():
+def MotivosDenunciaGrupos():
     conn = conexao.conectionAdm()
     cursor = conn.cursor()
     try:
-        cursor.execute("SELECT g.NomeGrupo, COUNT(ug.UsuID) AS pessoas " \
-        "FROM grupos g " \
-        "JOIN UsuGrupo ug ON g.GrupoID = ug.GrupoID " \
-        "WHERE g.status = ? "
-        "GROUP BY g.NomeGrupo "
-        "ORDER BY pessoas DESC", ("Ativo",))
+        cursor.execute("SELECT motivo, COUNT(DISTINCT motivo) AS quantidade " \
+        "FROM denuncia " \
+        "WHERE denunciado IS NULL " \
+        "GROUP BY motivo " \
+        "ORDER BY quantidade DESC")
 
-        grupos = cursor.fetchall()
-        for grupo in grupos:
-            print(f"{grupo[0]} | Quantidade = {grupo[1]}")
+        motivos = cursor.fetchall()
+        for motivo in motivos:
+            print(f"{motivo[0]} | Quantidade = {motivo[1]}")
 
 
     except mariadb.Error as e:
         print(f"erro: {e}")
     
+    conn.close()
+
+def MotivosDenunciaPessoas():
+    conn = conexao.conectionAdm()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT motivo, COUNT(DISTINCT motivo) AS quantidade " \
+        "FROM denuncia " \
+        "WHERE GrDenunciado IS NULL " \
+        "GROUP BY motivo " \
+        "ORDER BY quantidade DESC")
+
+        motivos = cursor.fetchall()
+        for motivo in motivos:
+            print(f"{motivo[0]} | Quantidade = {motivo[1]}")
+
+
+    except mariadb.Error as e:
+        print(f"erro: {e}")
+    
+    conn.close()
+
+def MsgPessoaTempo(NomePerfil, Inicio, Fim):
+    id_usu = BuscaIdUsu(NomePerfil)
+    conn = conexao.conectionAdm()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT u.UsuID, u.NomePerfil, COUNT(DISTINCT m.MsgID) as quantidade " \
+        "FROM mensagem m " \
+        "LEFT JOIN CaixaMensagem cx ON cx.MsgID = m.MsgID AND cx.UsuID = ? " \
+        "JOIN usuarios u ON u.UsuID = ? " \
+        "WHERE (m.remetente = ? or cx.UsuID = ?) " \
+        "AND m.criado < ? " \
+        "AND m.criado >= ? ", (id_usu, id_usu, id_usu, id_usu, Fim, Inicio))
+
+        pessoa = cursor.fetchone()
+        print(f"id {pessoa[0]} - {pessoa[1]} | Mensagens = {pessoa[2]}")
+
+
+    except mariadb.Error as e:
+        print(f"erro: {e}")
+    
+    conn.close()
+
+def PercentualMsg():
+    conn = conexao.conectionAdm()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT cx.UsuID, COUNT(DISTINCT cx.MsgID) as quanti, ROUND(100.0 * COUNT(DISTINCT cx.MsgID)/ SUM(COUNT(DISTINCT cx.MsgID)) OVER (), 2) AS percentual " \
+        "FROM CaixaMensagem cx " \
+        "JOIN mensagem m ON cx.MsgID = m.MsgID " \
+        "WHERE m.remetente <> cx.UsuID " \
+        "GROUP BY cx.UsuID " \
+        "ORDER BY quanti DESC")
+
+        lista = cursor.fetchall()
+        for pessoa in lista:
+            nome = BuscaNomeUsu(pessoa[0])
+            print(f"id {pessoa[0]}- {nome} | Quantidade recebida = {pessoa[1]} | Porcentagem = {pessoa[2]}%\n")
+
+    except mariadb.Error as e:
+        print(f"erro: {e}")
+
     conn.close()
 
 def PessoasDenuncia():
@@ -256,26 +340,6 @@ def PessoasDenuncia():
         pessoas = cursor.fetchall()
         for pessoa in pessoas:
             print(f"id {pessoa[0]} - {pessoa[1]} | Denuncias = {pessoa[2]}")
-
-
-    except mariadb.Error as e:
-        print(f"erro: {e}")
-    
-    conn.close()
-
-def MotivosDenuncia():
-    conn = conexao.conectionAdm()
-    cursor = conn.cursor()
-    try:
-        cursor.execute("SELECT motivo, COUNT(DISTINCT motivo) AS quantidade " \
-        "FROM denuncia " \
-        "WHERE GrDenunciado IS NULL " \
-        "GROUP BY motivo " \
-        "ORDER BY quantidade DESC")
-
-        motivos = cursor.fetchall()
-        for motivo in motivos:
-            print(f"{motivo[0]} | Quantidade = {motivo[1]}")
 
 
     except mariadb.Error as e:
@@ -323,25 +387,43 @@ def PessoaTempoMsg():
     
     conn.close()
 
-def MsgPessoaTempo(NomePerfil, Inicio, Fim):
-    id_usu = BuscaIdUsu(NomePerfil)
+def QuantiPessoasGrupo():
     conn = conexao.conectionAdm()
     cursor = conn.cursor()
     try:
-        cursor.execute("SELECT u.UsuID, u.NomePerfil, COUNT(DISTINCT m.MsgID) as quantidade " \
-        "FROM mensagem m " \
-        "LEFT JOIN CaixaMensagem cx ON cx.MsgID = m.MsgID AND cx.UsuID = ? " \
-        "JOIN usuarios u ON u.UsuID = ? " \
-        "WHERE (m.remetente = ? or cx.UsuID = ?) " \
-        "AND m.criado < ? " \
-        "AND m.criado >= ? ", (id_usu, id_usu, id_usu, id_usu, Fim, Inicio))
+        cursor.execute("SELECT g.NomeGrupo, COUNT(ug.UsuID) AS pessoas " \
+        "FROM grupos g " \
+        "JOIN UsuGrupo ug ON g.GrupoID = ug.GrupoID " \
+        "WHERE g.status = ? "
+        "GROUP BY g.NomeGrupo "
+        "ORDER BY pessoas DESC", ("Ativo",))
 
-        pessoa = cursor.fetchone()
-        print(f"id {pessoa[0]} - {pessoa[1]} | Mensagens = {pessoa[2]}")
+        grupos = cursor.fetchall()
+        for grupo in grupos:
+            print(f"{grupo[0]} | Quantidade = {grupo[1]}")
 
 
     except mariadb.Error as e:
         print(f"erro: {e}")
     
+    conn.close()
+
+def RemoveUsuGrupo(NomeGrupo, NomePerfil):
+    id_usu = BuscaIdUsu(NomePerfil)
+    id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
+    if id_grupo is None:
+        return
+
+    conn = conexao.conectionAdm()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("DELETE FROM UsuGrupo WHERE GrupoID = ? and UsuID = ?", (id_grupo, id_usu))
+
+        conn.commit()
+
+    except mariadb.Error as e:
+        conn.rollback()
+        print(f"Erro: {e}")
+
     conn.close()
 

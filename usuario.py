@@ -364,7 +364,6 @@ def ListaAmigos(NomePerfil):
             ("Amigos", id_usu, id_usu))
 
         lista = cursor.fetchall()
-        print("Lista de amigos:\n")
         for amigos in lista:
             if amigos[0] == id_usu:
                 nome = BuscaNomeUsu(amigos[1])

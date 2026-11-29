@@ -36,7 +36,7 @@ def LoginAdm(Nome, senha):
             print("Adm inexistente")
             return None
 
-        cursor.execute("SELECT senha, nome FROM Admin WHERE AdmID = ?", (id_adm,))
+        cursor.execute("SELECT senha, NomeAdm FROM Admin WHERE AdmID = ?", (id_adm,))
         verdadeira = cursor.fetchone()
         verifica = addons.DesCripto(senha, verdadeira[0])
         if verifica is False:
