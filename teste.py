@@ -1,5 +1,6 @@
 import usuario, adm, cadastro
 
+#----------------------Funções usuarios------------------------------
 def AddUsuGrupo(NomePerfil):
     print("\n--- Adicionar pessoa em grupo? ---\n")
     resp = int(input("[99] para voltar [1] para continuar: "))
@@ -214,4 +215,5 @@ def SeeMensagensGr(NomePerfil):
 def VerListaPedidos(NomePerfil):
     print("\n--- Pedidos de amizade! ---\n")
     usuario.ListaPedidosAmizade(NomePerfil)
-    
+
+#----------------------Funções Admin----------------------

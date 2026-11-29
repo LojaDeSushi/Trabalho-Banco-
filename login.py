@@ -95,7 +95,9 @@ def MenuOps(NomePerfil):
 
         input("\npressione enter para voltar ao menu\n")
     
-
+#------------Menu Admin---------------
+def MenuAdm(Nome):
+    print(f"\n-------- Pagina de {Nome} --------")
     
 def main():
     MenuLogin()
