@@ -115,7 +115,6 @@ def ListaGrupos(NomePerfil):
     for grupo in lista:
         nome = usuario.BuscaNomeGrupo(grupo[0], NomePerfil)
         print(f"- {nome}")
-    print("\n")
 
 def NovasMsgPriv(NomePerfil):
     usuario.VerNewMensagensPriv(NomePerfil)
@@ -125,16 +124,16 @@ def NovasMsgGr(NomePerfil):
 
 def Denuncias(NomePerfil):
     print("--- Denunciar? ---\n")
-    resp = int(input("[99] para voltar [0] para continuar: "))
+    resp = int(input("[99] para voltar [1] para continuar: "))
     if resp == 99:
         return
     else:
         print("[1] - Denunciar pessoa\n[2] - Denunciar grupo\n")
-        resp = 0
-        while resp < 1 or resp > 2:
-            resp = int(input("Sua escolha: "))
+        tipo = 0
+        while tipo < 1 or tipo > 2:
+            tipo = int(input("Sua escolha: "))
 
-        if resp == 1:
+        if tipo == 1:
             denunciado = input("Nome de perfil do denunciado: ")
             print("Motivos: [1]")
             motivos = int(input("Motivo da denuncia: [1]- Ofensas\n[2] - Crime de ódio\n[3] - Golpe\n[4] - Falsidade ideológica\n[5] - Ameaças\n[6] - Outros\n"))
@@ -145,9 +144,41 @@ def Denuncias(NomePerfil):
             motivo = motivacao[motivos - 1]
             return usuario.DenunciaUsu(NomePerfil, denunciado, motivo)
 
-        if resp == 2:
+        if tipo == 2:
             GrDenunciado = input("Nome do Grupo denunciado: ")
             motivo = input("Motivo da denuncia: ")
             return usuario.DenunciaGrupo(NomePerfil, GrDenunciado, motivo)
 
+def DeletarMensagem(NomePerfil):
+    print("------Escolheu o id da mensagem para deletar?------\n")
+    resp = int(input("[99] para voltar [1] apagar mensagem: "))
+    if resp == 99:
+        return
 
+    else:
+        id_mensagem = int(input("Coloque o ID da mensagem: "))
+        usuario.SeeMensagemSelect(NomePerfil, id_mensagem)
+        confirma = int(input("[1] apagar essa mensagem [2] voltar: "))
+        if confirma == 2:
+            return
+        else:
+            return usuario.DeletaMensagem(NomePerfil, id_mensagem)
+
+def AlterarMensagem(NomePerfil):
+    print("------Escolheu o id da mensagem para alterar?------\n")
+    resp = int(input("[99] para voltar [1] alterar mensagem: "))
+    if resp == 99:
+        return
+
+    else:
+        id_mensagem = int(input("Coloque o ID da mensagem: "))
+        usuario.SeeMensagemSelect(NomePerfil, id_mensagem)
+        confirma = int(input("\n[1] alterar essa mensagem [2] voltar: "))
+        if confirma == 2:
+            return
+        else:
+            novoConteudo = input("Novo conteudo da mensagem: ")
+            return usuario.AlterMensagem(NomePerfil, novoConteudo, id_mensagem)
+
+
+    

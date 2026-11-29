@@ -27,7 +27,7 @@ def MenuOps(NomePerfil):
     print(f"\n-------- Pagina de {NomePerfil} --------")
     while True:
         print("[1] - Caixa de entrada\n[2] - Ver mensagem\n[3] - Enviar mensagem\n[4] - Pedidos de amizade\n[5] - Mandar pedido de amizade\n[6] - Lista\n"
-        "[7] - Denunciar\n[8] - Criar grupo\n[9] - Deletar Grupo\n[10] - Add Pessoa Grupo\n[99] - Sair")
+        "[7] - Denunciar\n[8] - Criar grupo\n[9] - Deletar Grupo\n[10] - Add Pessoa Grupo\n[11] - Deletar mensagem\n[12] - Alterar mensagem\n[99] - Sair")
         resp = int(input("Sua escolha: "))
 
         if resp == 99:
@@ -39,7 +39,7 @@ def MenuOps(NomePerfil):
             teste.NovasMsgPriv(NomePerfil)
 
         if resp == 2: #ver mensagens
-            tipo = int(input("[1] - Grupos\n[2] - Privadas\nQual? "))
+            tipo = int(input("\n[1] - Grupos\n[2] - Privadas\nQual? "))
             if tipo == 1:
                 teste.ListaGrupos(NomePerfil)
                 teste.SeeMensagensGr(NomePerfil)
@@ -48,7 +48,7 @@ def MenuOps(NomePerfil):
                 teste.SeeMensagensPriv(NomePerfil)
 
         if resp == 3: #enviar mensagem
-            tipo = int(input("Enviar mensagens!\n[1] - Grupos\n[2] - Privadas\nQual? "))
+            tipo = int(input("\nEnviar mensagens!\n[1] - Grupos\n[2] - Privadas\nQual? "))
             if tipo == 1:
                 teste.SendMensagemGr(NomePerfil)
             if tipo == 2:
@@ -78,6 +78,12 @@ def MenuOps(NomePerfil):
 
         if resp == 10:
             teste.AddUsuGrupo(NomePerfil)
+
+        if resp == 11:
+            teste.DeletarMensagem(NomePerfil)
+
+        if resp == 12:
+            teste.AlterarMensagem(NomePerfil)
 
         input("\npressione enter para voltar ao menu\n")
     

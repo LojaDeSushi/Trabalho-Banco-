@@ -557,8 +557,8 @@ def VerMensagensPriv(NomePerfil, amigo):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT conteudo, DATE_FORMAT(criado, '%d/%m/%Y %H:%i') as hora, remetente, MsgID FROM mensagem WHERE (destinatario = ? and remetente = ?) OR (destinatario = ? and remetente = ?) ORDER BY criado ASC",
-            (id_usu, id_amigo, id_amigo, id_usu))
+            "SELECT m.conteudo, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.remetente, m.MsgID FROM mensagem m JOIN CaixaMensagem cx on m.MsgID = cx.MsgID AND cx.UsuID = ? WHERE (m.destinatario = ? and m.remetente = ?) OR (m.destinatario = ? and m.remetente = ?) AND cx.status <> ? ORDER BY criado ASC",
+            (id_usu, id_usu, id_amigo, id_amigo, id_usu, "Apagada"))
 
         linhas = cursor.fetchall()
         print(f"\n-------- Conversa com {amigo} --------\n")
@@ -586,8 +586,8 @@ def VerMensagensGr(NomeGrupo, NomePerfil):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT conteudo, remetente, DATE_FORMAT(criado, '%d/%m/%Y %H:%i') as hora, MsgID FROM mensagem WHERE GrDestino = ?",
-            (id_grupo,))
+            "SELECT m.conteudo, m.remetente, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.MsgID FROM mensagem m JOIN CaixaMensagem cx ON m.MsgID = cx.MsgID AND cx.UsuID = ? WHERE m.GrDestino = ? AND cx.status <> ?",
+            (id_usu, id_grupo, "Apagada"))
 
         linhas = cursor.fetchall()
         print(f"\n-------- Conversa no Grupo {NomeGrupo} --------\n")
@@ -600,12 +600,7 @@ def VerMensagensGr(NomeGrupo, NomePerfil):
     except mariadb.Error as e:
         print(f"Erro: {e}")
 
-    conn.close()
-
-    
-def AlterMensagem(NomePerfil, Newconteudo, id_mensagem):
-    id_usu = BuscaIdUsu(NomePerfil)
-
+    conn.close() 
 
 def DenunciaUsu(NomePerfil, denunciado, motivo):
     id_denunciante = BuscaIdUsu(NomePerfil)
@@ -629,7 +624,6 @@ def DenunciaUsu(NomePerfil, denunciado, motivo):
 
     conn.close()
 
-
 def DenunciaGrupo(NomePerfil, denunciado, motivo):
     id_denunciante = BuscaIdUsu(NomePerfil)
     id_denunciado = BuscaIdGrupo(denunciado, NomePerfil)
@@ -651,7 +645,6 @@ def DenunciaGrupo(NomePerfil, denunciado, motivo):
 
     conn.close()
 
-
 def DesativaUsu(NomePerfil): #adm ou proprio usu
     id_usu = BuscaIdUsu(NomePerfil)
     if id_usu is None:
@@ -668,7 +661,6 @@ def DesativaUsu(NomePerfil): #adm ou proprio usu
         print(f"Error: {e}")
 
     conn.close()
-
 
 def DesativaGrupo(NomeGrupo, NomePerfil): #adm ou criador 
     id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
@@ -725,4 +717,71 @@ def DeletaGrupo(NomePerfil, NomeGrupo):
 
     conn.close()
 
+def DeletaMensagemPriv(NomePerfil):
+    id_usu = BuscaIdUsu(NomePerfil)
 
+def SeeMensagemSelect(NomePerfil, IDMensagem):
+    id_usu = BuscaIdUsu(NomePerfil)
+
+    conn = conexao.conection()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT m.conteudo, m.remetente, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.MsgID, m.GrDestino FROM mensagem m JOIN CaixaMensagem cx ON m.MsgID = cx.MsgID AND cx.UsuID = ? WHERE cx.status <> ? AND m.MsgID = ?",
+            (id_usu, "Apagada", IDMensagem))
+
+        linha = cursor.fetchone()
+        if linha is None:
+            return
+        
+        print("--------Mensagem escolhida---------\n")
+        nome = BuscaNomeUsu(linha[1])
+        if linha[4] is None:
+            print(f"{linha[3]}-{nome}: {linha[0]}\nem {linha[2]}")
+        else:
+            nomeGrupo = BuscaNomeGrupo(linha[4], NomePerfil)
+            print(f"{linha[3]}-{nome} no {nomeGrupo}: {linha[0]}\nem {linha[2]}")
+
+    except mariadb.Error as e:
+        print(f"erro: {e}")
+
+    conn.close()
+
+def AlterMensagem(NomePerfil, Newconteudo, id_mensagem):
+    id_usu = BuscaIdUsu(NomePerfil)
+
+    conn = conexao.conection()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("SELECT MsgID FROM mensagem WHERE remetente = ? AND MsgID = ?", (id_usu, id_mensagem))
+        mensagem = cursor.fetchone()
+        if mensagem[0] != id_mensagem:
+            return
+
+        cursor.execute("UPDATE mensagem SET conteudo = ?, status = ? WHERE MsgID = ?", (Newconteudo, "Editada", id_mensagem))
+
+        conn.commit()
+
+    except mariadb.Error as e:
+        conn.rollback()
+        print(f"erro: {e}")
+
+    conn.close()
+
+def DeletaMensagem(NomePerfil, IDMensagem):
+    id_usu = BuscaIdUsu(NomePerfil)
+
+    conn = conexao.conection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("UPDATE CaixaMensagem SET status = ? WHERE MsgID = ? and UsuID = ?", ("Apagada", IDMensagem, id_usu))
+
+        conn.commit()
+
+    except mariadb.Error as e:
+        conn.rollback
+        print(f"erro: {e}")
+
+    conn.close()
