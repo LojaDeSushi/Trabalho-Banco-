@@ -26,8 +26,10 @@ def MenuLogin():
 def MenuOps(NomePerfil):
     print(f"\n-------- Pagina de {NomePerfil} --------")
     while True:
-        print("[1] - Caixa de entrada\n[2] - Ver mensagem\n[3] - Enviar mensagem\n[4] - Pedidos de amizade\n[5] - Mandar pedido de amizade\n[6] - Lista\n"
-        "[7] - Denunciar\n[8] - Criar grupo\n[9] - Deletar Grupo\n[10] - Add Pessoa Grupo\n[11] - Deletar mensagem\n[12] - Alterar mensagem\n[99] - Sair")
+        print("[1] - Caixa de entrada\n[2] - Ver mensagem\n[3] - Enviar mensagem\n"
+        "[4] - Ver pedidos de amizade\n[5] - Mandar pedido de amizade\n[6] - Lista\n[7] - Denunciar\n"
+        "[8] - Criar grupo\n[9] - Deletar Grupo\n[10] - Add Pessoa Grupo\n[11] - Remover pessoa grupo\n[12] - Participantes\n"
+        "[13] - Deletar mensagem\n[14] - Alterar mensagem\n[99] - Sair")
         resp = int(input("Sua escolha: "))
 
         if resp == 99:
@@ -69,20 +71,26 @@ def MenuOps(NomePerfil):
         if resp == 7: #denunciar
             teste.Denuncias(NomePerfil)
 
-        if resp == 8:
+        if resp == 8: #Criar e add pessoas
             teste.CriaGrupo(NomePerfil)
             teste.AddUsuGrupo(NomePerfil)
 
-        if resp == 9:
+        if resp == 9: #deletar grupo
             teste.DeletaGrupo(NomePerfil)
 
-        if resp == 10:
+        if resp == 10: #add pessoas
             teste.AddUsuGrupo(NomePerfil)
 
-        if resp == 11:
+        if resp == 11: #remover pessoas
+            teste.RemoverUsuGrupo(NomePerfil)
+
+        if resp == 12: #participantes do grupo
+            teste.ParticipantesGrupo(NomePerfil)
+
+        if resp == 13: #deletar mensagem
             teste.DeletarMensagem(NomePerfil)
 
-        if resp == 12:
+        if resp == 14: #alterar mensagem
             teste.AlterarMensagem(NomePerfil)
 
         input("\npressione enter para voltar ao menu\n")

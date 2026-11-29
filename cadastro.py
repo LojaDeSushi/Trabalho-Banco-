@@ -2,7 +2,7 @@ import addons as addons
 import mariadb, conexao, usuario, adm
 
 def LoginUsu(NomePerfil, senha):
-    conn = conexao.conection()
+    conn = conexao.conectionUsu()
     cursor = conn.cursor()
     try:
         id_usu = usuario.BuscaIdUsu(NomePerfil)
@@ -25,7 +25,6 @@ def LoginUsu(NomePerfil, senha):
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def LoginAdm(Nome, senha):
     conn = conexao.conectionAdm()
@@ -52,7 +51,6 @@ def LoginAdm(Nome, senha):
         print(f"Erro: {e}")
         
     conn.close()
-
 
 def AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, senha):
     conn = conexao.conectionUsu()

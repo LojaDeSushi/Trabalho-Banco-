@@ -100,7 +100,7 @@ def BuscaIdUsu(NomePerfil):
     conn = conexao.conectionUsu()
     cursor = conn.cursor()
     try:
-        cursor.execute("SELECT UsuID FROM usuarios WHERE NomePerfil = ?", (NomePerfil,))
+        cursor.execute("SELECT UsuID FROM usuarios WHERE NomePerfil = ? AND status = ?", (NomePerfil, "Ativo"))
         usu_id = cursor.fetchone()
 
         if usu_id is None:
@@ -136,11 +136,11 @@ def BuscaIdGrupo(NomeGrupo, NomePerfil):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT g.GrupoID from grupos as g join UsuGrupo as u WHERE g.GrupoID = u.GrupoID AND u.UsuID = ? AND g.NomeGrupo = ? AND g.status = ?",
+            "SELECT g.GrupoID from grupos g join UsuGrupo u WHERE g.GrupoID = u.GrupoID AND u.UsuID = ? AND g.NomeGrupo = ? AND g.status = ?",
             (id_usu, NomeGrupo, "Ativo"))
         id_grupo = cursor.fetchone()
 
-        return id_grupo
+        return id_grupo[0]
 
     except mariadb.Error as e:
         print(f"Erro: {e}")
@@ -157,7 +157,7 @@ def BuscaNomeGrupo(GrupoID, NomePerfil):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT g.NomeGrupo FROM grupos AS g JOIN UsuGrupo AS u WHERE g.GrupoID = u.GrupoID AND u.UsuID = ? AND g.GrupoID = ? AND g.status = ?",
+            "SELECT g.NomeGrupo FROM grupos g JOIN UsuGrupo u WHERE g.GrupoID = u.GrupoID AND u.UsuID = ? AND g.GrupoID = ? AND g.status = ?",
             (id_usu, GrupoID, "Ativo"))
         NomeGrupo = cursor.fetchone()
 
@@ -198,7 +198,6 @@ def CriaGrupos(NomeGrupo, NomePerfil):
     
     conn.close()
 
-
 def DeletaMensagem(NomePerfil, IDMensagem):
     id_usu = BuscaIdUsu(NomePerfil)
 
@@ -215,7 +214,6 @@ def DeletaMensagem(NomePerfil, IDMensagem):
         print(f"erro: {e}")
 
     conn.close()
-
 
 def DeletaGrupo(NomePerfil, NomeGrupo):
     id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
@@ -423,6 +421,25 @@ def ListaPedidosAmizade(NomePerfil):
 
         conn.close()
 
+def MembrosGrupos(NomePerfil, NomeGrupo):
+    id_usu = BuscaIdUsu(NomePerfil)
+    id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
+
+    conn = conexao.conection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT UsuID FROM UsuGrupo WHERE GrupoID = ?", (id_grupo,))
+
+        pessoas = cursor.fetchall()
+        for pessoa in pessoas:
+            nome = BuscaNomeUsu(pessoa[0])
+            print(f"{nome}")
+
+    except mariadb.Error as e:
+        print(f"erro: {e}")
+
+    conn.close()
+
 def PedidoAmizade(NomePerfil, amigo2):
     id_a1 = BuscaIdUsu(NomePerfil)
     id_a2 = BuscaIdUsu(amigo2)
@@ -446,8 +463,9 @@ def PedidoAmizade(NomePerfil, amigo2):
 
     conn.close()
 
-def RemoveUsuGrupo(NomeGrupo, NomePerfil):
+def RemoveUsuGrupo(NomeGrupo, NomePerfil, NomePessoa):
     id_usu = BuscaIdUsu(NomePerfil)
+    id_remover = BuscaIdUsu(NomePessoa)
     id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
     if id_grupo is None:
         return
@@ -455,16 +473,34 @@ def RemoveUsuGrupo(NomeGrupo, NomePerfil):
     conn = conexao.conectionUsu()
     cursor = conn.cursor()
     try:
-        cursor.execute("DELETE FROM UsuGrupo WHERE GrupoID = ? and UsuID = ?", (id_grupo, id_usu))
+        cursor.execute(
+            "SELECT UsuID from UsuGrupo WHERE GrupoID = ? and Tipo = ? and UsuID = ?", 
+            (id_grupo, "Criador", id_usu))
+                
+        id_usuAdm = cursor.fetchone()
+        if id_usuAdm is None:
+            print(f"Apenas criador do grupo pode remover\n")
+            return
+
+        cursor.execute(
+            "SELECT UsuID from UsuGrupo WHERE GrupoID = ? AND UsuID = ?", 
+            (id_grupo, id_remover))
+                
+        id_remover = cursor.fetchone()
+        if id_remover is None:
+            print(f"{NomePessoa} não está no grupo\n")
+            return
+        
+        cursor.execute("DELETE FROM UsuGrupo WHERE GrupoID = ? and UsuID = ?", (id_grupo, id_remover[0]))
 
         conn.commit()
+        print("Removida")
 
     except mariadb.Error as e:
         conn.rollback()
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def SeeMensagemSelect(NomePerfil, IDMensagem):
     id_usu = BuscaIdUsu(NomePerfil)
@@ -493,7 +529,6 @@ def SeeMensagemSelect(NomePerfil, IDMensagem):
         print(f"erro: {e}")
 
     conn.close()
-
 
 def SendMensagemGr(NomePerfil, GrDestino, conteudo):
     id_remetente = BuscaIdUsu(NomePerfil)
@@ -655,14 +690,21 @@ def VerMensagensPriv(NomePerfil, amigo):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT m.conteudo, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.remetente, m.MsgID FROM mensagem m JOIN CaixaMensagem cx on m.MsgID = cx.MsgID AND cx.UsuID = ? WHERE (m.destinatario = ? and m.remetente = ?) OR (m.destinatario = ? and m.remetente = ?) AND cx.status <> ? ORDER BY criado ASC",
+            "SELECT m.conteudo, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.remetente, m.MsgID, m.status " \
+            "FROM mensagem m JOIN CaixaMensagem cx on m.MsgID = cx.MsgID AND cx.UsuID = ? " \
+            "WHERE (m.destinatario = ? and m.remetente = ?) OR (m.destinatario = ? and m.remetente = ?) AND cx.status <> ? " \
+            "ORDER BY m.criado ASC",
             (id_usu, id_usu, id_amigo, id_amigo, id_usu, "Apagada"))
 
         linhas = cursor.fetchall()
         print(f"\n-------- Conversa com {amigo} --------\n")
         for mensagem in linhas:
             nome = BuscaNomeUsu(mensagem[2])
-            print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[1]}\n")
+            if mensagem[4] == 'Editada':
+                print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[1]} {mensagem[4]}\n")
+            else:
+                print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[1]}\n")
+
             cursor.execute("UPDATE CaixaMensagem SET status = ? WHERE MsgID = ? AND UsuID = ?", ("Lida", mensagem[3], id_usu))
             conn.commit()
 
@@ -683,14 +725,21 @@ def VerMensagensGr(NomeGrupo, NomePerfil):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT m.conteudo, m.remetente, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.MsgID FROM mensagem m JOIN CaixaMensagem cx ON m.MsgID = cx.MsgID AND cx.UsuID = ? WHERE m.GrDestino = ? AND cx.status <> ?",
+            "SELECT m.conteudo, m.remetente, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.MsgID, m.status " \
+            "FROM mensagem m JOIN CaixaMensagem cx ON m.MsgID = cx.MsgID AND cx.UsuID = ? " \
+            "WHERE m.GrDestino = ? AND cx.status <> ? " \
+            "ORDER BY m.criado ASC",
             (id_usu, id_grupo[0], "Apagada"))
 
         linhas = cursor.fetchall()
         print(f"\n-------- Conversa no Grupo {NomeGrupo} --------\n")
         for mensagem in linhas:
             nome = BuscaNomeUsu(mensagem[1])
-            print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[2]}\n")
+            if mensagem[4] == 'Editada':
+                print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[2]} {mensagem[4]}\n")
+            else:
+                print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[2]}\n")
+
             cursor.execute("UPDATE CaixaMensagem SET status = ? WHERE MsgID = ? AND UsuID = ?", ("Lida", mensagem[3], id_usu))
             conn.commit()
 
@@ -698,4 +747,3 @@ def VerMensagensGr(NomeGrupo, NomePerfil):
         print(f"Erro: {e}")
 
     conn.close()
-

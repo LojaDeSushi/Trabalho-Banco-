@@ -53,7 +53,6 @@ def loginAdm(Nome, senha):
         
     conn.close()
         
-
 def AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, senha):
     conn = conexao.conection()
     cursor = conn.cursor()
@@ -79,7 +78,6 @@ def AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, senha):
 
     conn.close()
 
-
 def SeeUsuarios():
     conn = conexao.conection()
     cursor = conn.cursor()
@@ -93,7 +91,6 @@ def SeeUsuarios():
         print(f"Erro: {e}")
         
     conn.close()
-
 
 def BuscaIdUsu(NomePerfil):
     conn = conexao.conection()
@@ -111,7 +108,6 @@ def BuscaIdUsu(NomePerfil):
 
     conn.close()
 
-
 def BuscaIdAdm(Nome):
     conn = conexao.conection()
     cursor = conn.cursor()
@@ -128,7 +124,6 @@ def BuscaIdAdm(Nome):
 
     conn.close()
 
-
 def BuscaNomeUsu(id_usu):
     conn = conexao.conection()
     cursor = conn.cursor()
@@ -142,7 +137,6 @@ def BuscaNomeUsu(id_usu):
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def BuscaIdGrupo(NomeGrupo, NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
@@ -186,7 +180,6 @@ def BuscaNomeGrupo(GrupoID, NomePerfil):
 
     conn.close()
 
-
 def PedidoAmizade(NomePerfil, amigo2):
     id_a1 = BuscaIdUsu(NomePerfil)
     id_a2 = BuscaIdUsu(amigo2)
@@ -209,7 +202,6 @@ def PedidoAmizade(NomePerfil, amigo2):
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def ListaPedidosAmizade(NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
@@ -236,7 +228,6 @@ def ListaPedidosAmizade(NomePerfil):
 
         conn.close()
 
-
 def FazerAmizade(NomePerfil, amigo):
     id_usu = BuscaIdUsu(NomePerfil)
     id_amigo = BuscaIdUsu(amigo)
@@ -256,7 +247,6 @@ def FazerAmizade(NomePerfil, amigo):
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def VerfAmizade(amigo1, amigo2):
     id_a1 = BuscaIdUsu(amigo1)
@@ -286,7 +276,6 @@ def VerfAmizade(amigo1, amigo2):
 
     conn.close()
 
-
 def ListaAmigos(NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
 
@@ -312,7 +301,6 @@ def ListaAmigos(NomePerfil):
 
     conn.close()
 
-
 def ListaGrupos(NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
 
@@ -334,7 +322,6 @@ def ListaGrupos(NomePerfil):
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def CriaGrupos(NomeGrupo, NomePerfil):
     id_usuAdd = BuscaIdUsu(NomePerfil)
@@ -365,7 +352,6 @@ def CriaGrupos(NomeGrupo, NomePerfil):
      #add o criador ao grupo
     
     conn.close()
-
 
 def AddUsuGrupo(NomeGrupo, NomePerfilAdd, Tipo, NomePerfilAdm):
     id_usuAdd = BuscaIdUsu(NomePerfilAdd)
@@ -400,7 +386,6 @@ def AddUsuGrupo(NomeGrupo, NomePerfilAdd, Tipo, NomePerfilAdm):
 
     conn.close()
 
-
 def RemoveUsuGrupo(NomeGrupo, NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
     id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
@@ -419,7 +404,6 @@ def RemoveUsuGrupo(NomeGrupo, NomePerfil):
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def SendMensagemPriv(remetente, destinatario, conteudo):
     id_destino = BuscaIdUsu(destinatario)
@@ -453,7 +437,6 @@ def SendMensagemPriv(remetente, destinatario, conteudo):
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def SendMensagemGr(NomePerfil, GrDestino, conteudo):
     id_remetente = BuscaIdUsu(NomePerfil)
@@ -492,7 +475,6 @@ def SendMensagemGr(NomePerfil, GrDestino, conteudo):
 
     conn.close()
 
-
 def VerNewMensagensPriv(NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
     if id_usu is None:
@@ -516,7 +498,6 @@ def VerNewMensagensPriv(NomePerfil):
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def VerNewMensagensGrupo(NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
@@ -544,7 +525,6 @@ def VerNewMensagensGrupo(NomePerfil):
 
     conn.close()
 
-
 def VerMensagensPriv(NomePerfil, amigo):
     id_usu = BuscaIdUsu(NomePerfil)
     id_amigo = BuscaIdUsu(amigo)
@@ -557,14 +537,21 @@ def VerMensagensPriv(NomePerfil, amigo):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT m.conteudo, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.remetente, m.MsgID FROM mensagem m JOIN CaixaMensagem cx on m.MsgID = cx.MsgID AND cx.UsuID = ? WHERE (m.destinatario = ? and m.remetente = ?) OR (m.destinatario = ? and m.remetente = ?) AND cx.status <> ? ORDER BY criado ASC",
+            "SELECT m.conteudo, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.remetente, m.MsgID, m.status" \
+            "FROM mensagem m JOIN CaixaMensagem cx on m.MsgID = cx.MsgID AND cx.UsuID = ? " \
+            "WHERE (m.destinatario = ? and m.remetente = ?) OR (m.destinatario = ? and m.remetente = ?) AND cx.status <> ? " \
+            "ORDER BY criado ASC",
             (id_usu, id_usu, id_amigo, id_amigo, id_usu, "Apagada"))
 
         linhas = cursor.fetchall()
         print(f"\n-------- Conversa com {amigo} --------\n")
         for mensagem in linhas:
             nome = BuscaNomeUsu(mensagem[2])
-            print(f"{nome}: {mensagem[0]} \nem {mensagem[1]}\n")
+            if mensagem[4] == 'Editada':
+                print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[1]} {mensagem[4]}\n")
+            else:
+                print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[1]}\n")
+
             cursor.execute("UPDATE CaixaMensagem SET status = ? WHERE MsgID = ? AND UsuID = ?", ("Lida", mensagem[3], id_usu))
             conn.commit()
 
@@ -573,7 +560,6 @@ def VerMensagensPriv(NomePerfil, amigo):
         print(f"Erro: {e}")
 
     conn.close()
-
 
 def VerMensagensGr(NomeGrupo, NomePerfil):
     id_usu = BuscaIdUsu(NomePerfil)
@@ -586,14 +572,21 @@ def VerMensagensGr(NomeGrupo, NomePerfil):
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT m.conteudo, m.remetente, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.MsgID FROM mensagem m JOIN CaixaMensagem cx ON m.MsgID = cx.MsgID AND cx.UsuID = ? WHERE m.GrDestino = ? AND cx.status <> ?",
-            (id_usu, id_grupo, "Apagada"))
+            "SELECT m.conteudo, m.remetente, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.MsgID, m.status " \
+            "FROM mensagem m JOIN CaixaMensagem cx ON m.MsgID = cx.MsgID AND cx.UsuID = ? " \
+            "WHERE m.GrDestino = ? AND cx.status <> ? " \
+            "ORDER BY m.criado ASC",
+            (id_usu, id_grupo[0], "Apagada"))
 
         linhas = cursor.fetchall()
         print(f"\n-------- Conversa no Grupo {NomeGrupo} --------\n")
         for mensagem in linhas:
             nome = BuscaNomeUsu(mensagem[1])
-            print(f"{nome}: {mensagem[0]} \nem {mensagem[2]}\n")
+            if mensagem[4] == 'Editada':
+                print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[2]} {mensagem[4]}\n")
+            else:
+                print(f"{mensagem[3]}-{nome}: {mensagem[0]} \nem {mensagem[2]}\n")
+
             cursor.execute("UPDATE CaixaMensagem SET status = ? WHERE MsgID = ? AND UsuID = ?", ("Lida", mensagem[3], id_usu))
             conn.commit()
 
@@ -782,6 +775,24 @@ def DeletaMensagem(NomePerfil, IDMensagem):
 
     except mariadb.Error as e:
         conn.rollback
+        print(f"erro: {e}")
+
+    conn.close()
+
+def MembrosGrupos(NomePerfil, NomeGrupo):
+    id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
+
+    conn = conexao.conection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT UsuID FROM UsuGrupo WHERE GrupoID = ?", (id_grupo,))
+
+        pessoas = cursor.fetchall()
+        for pessoa in pessoas:
+            nome = BuscaNomeUsu(pessoa[0])
+            print(f"{nome}")
+
+    except mariadb.Error as e:
         print(f"erro: {e}")
 
     conn.close()

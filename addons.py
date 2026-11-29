@@ -36,7 +36,9 @@ def VerficaCpf(cpf):
     sdig = int(cpf[10])
     if resto2 == sdig:
         resto2 = True
-
+    else:
+        resto2 == False
+        
     if resto1 is True and resto2 is True:
         print("foi")
         return True
