@@ -96,17 +96,14 @@ def DeletarMensagem(NomePerfil):
 
     else:
         id_mensagem = int(input("Coloque o ID da mensagem: "))
-        msg = usuario.SeeMensagemSelect(NomePerfil, id_mensagem)
-        if msg is not None:
-            confirma = int(input("[1] apagar essa mensagem [2] voltar: "))
-            if confirma == 2:
-                return
-            else:
-                return usuario.DeletaMensagem(NomePerfil, id_mensagem)
-
-        else:
-            print("Mensagem inexistente\n")
+        usuario.SeeMensagemSelect(NomePerfil, id_mensagem)
+        
+        confirma = int(input("[1] apagar essa mensagem [2] voltar: "))
+        if confirma == 2:
             return
+        else:
+            return usuario.DeletaMensagem(NomePerfil, id_mensagem)
+
 
 def Denuncias(NomePerfil):
     print("--- Denunciar? ---\n")

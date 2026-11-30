@@ -553,6 +553,9 @@ def SendMensagemGr(NomePerfil, GrDestino, conteudo): #mandar mensagem para grupo
         lista = cursor.fetchall()
         for pessoas in lista:
             if pessoas[0] == id_remetente:
+                cursor.execute(
+                    "INSERT INTO CaixaMensagem (MsgID, UsuID, status) VALUES(?, ?, ?)",
+                    (id_mensagem, pessoas[0], 'Lida'))
                 continue
             cursor.execute(
                 "INSERT INTO CaixaMensagem (MsgID, UsuID) VALUES(?, ?)",
@@ -590,6 +593,12 @@ def SendMensagemPriv(remetente, destinatario, conteudo): #mandar mensagem para p
         cursor.execute(
             "INSERT INTO CaixaMensagem (MsgID, UsuID) VALUES(?, ?)",
             (id_mensagem, id_destino))
+
+        conn.commit()
+
+        cursor.execute(
+            "INSERT INTO CaixaMensagem (MsgID, UsuID, status) VALUES(?, ?, ?)",
+            (id_mensagem, id_remetente, 'Lida'))
         
         conn.commit()
 
@@ -692,8 +701,8 @@ def VerMensagensPriv(NomePerfil, amigo): #ver o chat privado
     try:
         cursor.execute(
             "SELECT m.conteudo, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.remetente, m.MsgID, m.status " \
-            "FROM mensagem m LEft JOIN CaixaMensagem cx on m.MsgID = cx.MsgID AND cx.UsuID = ? " \
-            "WHERE ((m.destinatario = ? and m.remetente = ?) OR (m.destinatario = ? and m.remetente = ?)) AND (cx.status IS NULL OR cx.status <> ? ) " \
+            "FROM mensagem m JOIN CaixaMensagem cx on m.MsgID = cx.MsgID AND cx.UsuID = ? " \
+            "WHERE ((m.destinatario = ? and m.remetente = ?) OR (m.destinatario = ? and m.remetente = ?)) AND cx.status <> ? " \
             "ORDER BY m.criado ASC",
             (id_usu, id_usu, id_amigo, id_amigo, id_usu, "Apagada"))
 
@@ -727,8 +736,8 @@ def VerMensagensGr(NomeGrupo, NomePerfil): #ver o chat de grupos
     try:
         cursor.execute(
             "SELECT m.conteudo, m.remetente, DATE_FORMAT(m.criado, '%d/%m/%Y %H:%i') as hora, m.MsgID, m.status " \
-            "FROM mensagem m LEFT JOIN CaixaMensagem cx ON m.MsgID = cx.MsgID AND cx.UsuID = ? " \
-            "WHERE m.GrDestino = ? AND (cx.status IS NULL OR cx.status <> ? )" \
+            "FROM mensagem m JOIN CaixaMensagem cx ON m.MsgID = cx.MsgID AND cx.UsuID = ? " \
+            "WHERE m.GrDestino = ? AND cx.status <> ? " \
             "ORDER BY m.criado ASC",
             (id_usu, id_grupo, "Apagada"))
 
