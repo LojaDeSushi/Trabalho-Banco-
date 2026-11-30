@@ -2,7 +2,7 @@ import addons as addons
 import mariadb
 import conexao
 
-def AddAdmin(NomeAdm, Nome, Sobrenome, senha, cpf):
+def AddAdmin(NomeAdm, Nome, Sobrenome, senha, cpf): #add novo adminstrador, apenas outro adm pode
     conn = conexao.conectionAdm()
     cursor = conn.cursor()
     try:
@@ -19,6 +19,40 @@ def AddAdmin(NomeAdm, Nome, Sobrenome, senha, cpf):
 
     except mariadb.Error as e:
         print(f"erro: {e}")
+
+    conn.close()
+
+def AtivaGrupo(NomeGrupo):
+    id_grupo = BuscaIdGrupo(NomeGrupo)
+    if id_grupo is None:
+        return
+
+    conn = conexao.conectionAdm()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("UPDATE grupos SET status = ? WHERE GrupoID = ?", ("Ativo", id_grupo))
+
+        conn.commit()
+
+    except mariadb.Error as e:
+        print(f"Error: {e}")
+
+    conn.close()
+
+def AtivaUsu(NomePerfil):
+    id_usu = BuscaIdUsu(NomePerfil)
+    if id_usu is None:
+        return
+
+    conn = conexao.conectionAdm()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("UPDATE usuarios SET status = ? WHERE UsuID = ?", ("Ativo", id_usu))
+
+        conn.commit()
+
+    except mariadb.Error as e:
+        print(f"Error: {e}")
 
     conn.close()
 
@@ -147,7 +181,7 @@ def DesativaGrupo(NomeGrupo):
     try:
         cursor.execute("UPDATE grupos SET status = ? WHERE GrupoID = ?", ("Inativo", id_grupo))
 
-        cursor.commit()
+        conn.commit()
 
     except mariadb.Error as e:
         print(f"Error: {e}")
@@ -184,7 +218,7 @@ def ListaGrupos():
 
         lista = cursor.fetchall()
         for grupo in lista:
-            print(f"id {grupo[0]}- {grupo[1]} | status = {grupo[2]}")
+            print(f"id {grupo[0]} - {grupo[1]} | status = {grupo[2]}")
 
     except mariadb.Error as e:
         print(f"Erro: {e}")
@@ -198,7 +232,7 @@ def ListaUsuarios():
         cursor.execute("SELECT * FROM usuarios")
         coluna = cursor.fetchall()
         for pessoa in coluna:
-            print(f"ID:{pessoa[0]}, Nome de perfil: {pessoa[1]} Nome: {pessoa[2]} {pessoa[3]} | Status = {pessoa[6]}")
+            print(f"ID:{pessoa[0]} - Nome de perfil: {pessoa[1]} | Nome: {pessoa[2]} {pessoa[3]} | Status = {pessoa[6]}")
             
     except mariadb.Error as e:
         print(f"Erro: {e}")
@@ -368,7 +402,7 @@ def PessoasMaisGrupos():
     
     conn.close()
 
-def PessoaTempoMsg():
+def PessoaInativaMsg():
     conn = conexao.conectionAdm()
     cursor = conn.cursor()
     try:

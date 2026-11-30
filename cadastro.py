@@ -1,20 +1,27 @@
 import addons as addons
 import mariadb, conexao, usuario, adm
 
+#Opções de Login e cadastro iniciais
+
 def LoginUsu(NomePerfil, senha):
     conn = conexao.conectionUsu()
     cursor = conn.cursor()
     try:
-        id_usu = usuario.BuscaIdUsu(NomePerfil)
+        id_usu = usuario.BuscaIdUsu(NomePerfil) #verifica se o usuário existe
         if id_usu is None:
             print("Perfil não existe")
             return None
 
-        cursor.execute("SELECT senha, nome FROM usuarios WHERE UsuID = ?", (id_usu,))
+        cursor.execute("SELECT senha, nome, status FROM usuarios WHERE UsuID = ?", (id_usu,))
+
         verdadeira = cursor.fetchone()
-        verifica = addons.DesCripto(senha, verdadeira[0])
+        verifica = addons.DesCripto(senha, verdadeira[0]) #verifica se a senha é correta
         if verifica is False:
             print("Senha errada")
+            return
+
+        if verdadeira[2] == 'Inativo':
+            print("Perfil inativo")
             return
 
         else:
@@ -31,14 +38,15 @@ def LoginAdm(Nome, senha):
     cursor = conn.cursor()
 
     try:
-        id_adm = adm.BuscaIdAdm(Nome)
+        id_adm = adm.BuscaIdAdm(Nome) #verifica se o adm existe
         if id_adm is None:
             print("Adm inexistente")
             return None
 
         cursor.execute("SELECT senha, NomeAdm FROM Admin WHERE AdmID = ?", (id_adm,))
+
         verdadeira = cursor.fetchone()
-        verifica = addons.DesCripto(senha, verdadeira[0])
+        verifica = addons.DesCripto(senha, verdadeira[0]) #verifica se a senha é correta
         if verifica is False:
             print("Senha errada")
             return
@@ -56,16 +64,14 @@ def AddUsuario(NomePerfil, Nome, Sobrenome, Cpf, senha):
     conn = conexao.conectionUsu()
     cursor = conn.cursor()
     try:
-        senha = addons.Cripto(senha)
+        senha = addons.Cripto(senha) #criptografia da senha
 
-        if addons.VerficaCpf(Cpf) is False:
+        if addons.VerficaCpf(Cpf) is False: #verifica se o cpf é falso matematicamente
             return "errado"
-
-        numCpf = int(Cpf)
 
         cursor.execute(
             "INSERT INTO usuarios (NomePerfil, nome, sobrenome, CPF, senha) VALUES(?, ?, ?, ?, ?)",
-            (NomePerfil, Nome, Sobrenome, numCpf, senha))
+            (NomePerfil, Nome, Sobrenome, Cpf, senha))
         
         conn.commit()
         print(f"Perfil {NomePerfil} de {Nome} criado!")

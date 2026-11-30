@@ -12,7 +12,7 @@ def AddUsuGrupo(NomePerfil):
         Quantidade = int(input("Quantas pessoas add: "))
         for i in range(Quantidade):
             NomeAdd = input("Nome da pessoa a adicionar: ")
-            usuario.AddUsuGrupo(NomeGrupo, NomeAdd, "Participante", NomePerfil)
+            usuario.AddUsuGrupo(NomeGrupo, NomeAdd, NomePerfil)
 
 def AlterarMensagem(NomePerfil):
     print("------Escolheu o id da mensagem para alterar?------\n")
@@ -34,6 +34,15 @@ def AlterarMensagem(NomePerfil):
         else:
             print("Apenas quem mandou pode editar a mensagem\n")
             return
+
+def AtivaGrupo(NomePerfil):
+    print("-------Ativar um Grupo?--------")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomeGrupo = input("Nome do grupo: ")
+        usuario.AtivaGrupo(NomeGrupo, NomePerfil)
 
 def Cadastro():
     Nome = input("Seu nome: ")
@@ -61,6 +70,14 @@ def DesativaGrupo(NomePerfil):
     else:
         NomeGrupo = input("Nome do grupo: ")
         usuario.DesativaGrupo(NomeGrupo, NomePerfil)
+
+def DesativaPerfil(NomePerfil):
+    print("-------Desativar seu perfil?--------")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        usuario.DesativaUsu(NomePerfil)
 
 def DeletaGrupo(NomePerfil):
     print("-------Deletar um Grupo?--------")
@@ -228,7 +245,7 @@ def loginAdm():
     return cadastro.LoginAdm(Nome, Senha)
 
 def AddAdm():
-    print("\n--- Adicionar pessoa em grupo? ---\n")
+    print("\n--- Adicionar administrador? ---\n")
     resp = int(input("[99] para voltar [1] para continuar: "))
     if resp == 99:
         return
@@ -243,6 +260,24 @@ def AddAdm():
 
             adm.AddAdmin(NomeAdm, Nome, Sobrenome, senha, cpf)
 
+def AtivaGrupoAdm():
+    print("-------Desativar um Grupo?--------")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomeGrupo = input("Nome do grupo: ")
+        adm.AtivaGrupo(NomeGrupo)
+
+def AtivaUsuAdm():
+    print("-------Ativar um Usuário?--------")
+    resp = int(input("[99] para voltar [1] para continuar: "))
+    if resp == 99:
+        return
+    else:
+        NomePerfil = input("Nome do usuario: ")
+        adm.AtivaUsu(NomePerfil)
+
 def DesativaGrupoAdm():
     print("-------Desativar um Grupo?--------")
     resp = int(input("[99] para voltar [1] para continuar: "))
@@ -252,13 +287,13 @@ def DesativaGrupoAdm():
         NomeGrupo = input("Nome do grupo: ")
         adm.DesativaGrupo(NomeGrupo)
 
-def DesativaUsu():
+def DesativaUsuAdm():
     print("-------Desativar um Usuário?--------")
     resp = int(input("[99] para voltar [1] para continuar: "))
     if resp == 99:
         return
     else:
-        NomePerfil = input("Nome do grupo: ")
+        NomePerfil = input("Nome do usuario: ")
         adm.DesativaUsu(NomePerfil)
 
 def DeletarGrupoAdm():
@@ -270,7 +305,7 @@ def DeletarGrupoAdm():
         NomeGrupo = input("Nome do grupo: ")
         adm.DeletarGrupo(NomeGrupo)
 
-def ListaUsuarios():
+def ListaUsuariosAdm():
     print("\n------------Usuários------------")
     return adm.ListaUsuarios()
 
@@ -278,7 +313,7 @@ def ListaGruposAdm():
     print("\n-------------Grupos-------------")
     return adm.ListaGrupos()
 
-def MembrosGrupo():
+def MembrosGrupoAdm():
     print("\n---------Participantes de grupo----------\n")
     resp = int(input("[99] para voltar [1] para continuar: "))
     if resp == 99:
@@ -321,7 +356,7 @@ def MaisGrupos():
 
 def PessoaInativa():
     print("\n------------Pessoa mais inativa------------")
-    adm.PessoaTempoMsg()
+    adm.PessoaInativaMsg()
 
 def TempoMsgPessoa():
     print("\n------------Quantas mensagens recebidas/enviadas em um tempo p/ pessoa---------")
@@ -330,7 +365,7 @@ def TempoMsgPessoa():
     Fim = input("aaaa-mm-dd de final do periodo: ")
     adm.MsgPessoaTempo(NomePerfil, Inicio, Fim)
 
-def RemovePessoaGrupo():
+def RemovePessoaGrupoAdm():
     print("\n-----------Remover pessoa de grupo? ---------\n")
     resp = int(input("[99] para voltar [1] para continuar: "))
     if resp == 99:

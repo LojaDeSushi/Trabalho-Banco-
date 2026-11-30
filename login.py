@@ -1,4 +1,4 @@
-import teste
+import opcoes
 
 def MenuLogin():
     print("-------- Menu inicial ---------\n")
@@ -8,17 +8,17 @@ def MenuLogin():
         resp = int(input("Sua escolha: "))
 
     if resp == 1:
-        usuario = teste.loginUsu()
+        usuario = opcoes.loginUsu()
         if usuario is not None:
             MenuOps(usuario)
 
     if resp == 2:
-        usuario = teste.cadastro()
+        usuario = opcoes.Cadastro()
         if usuario is not None:
             MenuOps(usuario)
 
     if resp == 3:
-        usuario = teste.loginAdm()
+        usuario = opcoes.loginAdm()
         if usuario is not None:
             MenuAdm(usuario)
 
@@ -29,8 +29,8 @@ def MenuOps(NomePerfil):
     while True:
         print("[1] - Caixa de entrada\n[2] - Ver mensagem\n[3] - Enviar mensagem\n"
         "[4] - Ver pedidos de amizade\n[5] - Mandar pedido de amizade\n[6] - Lista\n[7] - Denunciar\n"
-        "[8] - Criar grupo\n[9] - Desativar Grupo\n[10] - Deletar Grupo\n[11] - Add Pessoa Grupo\n[12] - Remover pessoa grupo\n[13] - Participantes\n"
-        "[14] - Deletar mensagem\n[15] - Alterar mensagem\n[99] - Sair")
+        "[8] - Criar grupo\n[9] - Desativar/Ativar Grupo\n[10] - Deletar Grupo\n[11] - Add Pessoa Grupo\n[12] - Remover pessoa grupo\n[13] - Participantes\n"
+        "[14] - Deletar mensagem\n[15] - Alterar mensagem\n[16] - Desativar Perfil\n[99] - Sair")
         resp = int(input("Sua escolha: "))
 
         if resp == 99:
@@ -38,64 +38,72 @@ def MenuOps(NomePerfil):
             break
         
         if resp == 1: #caixa mensagem
-            teste.NovasMsgGr(NomePerfil)
-            teste.NovasMsgPriv(NomePerfil)
+            opcoes.NovasMsgGr(NomePerfil)
+            opcoes.NovasMsgPriv(NomePerfil)
 
         if resp == 2: #ver mensagens
             tipo = int(input("\n[1] - Grupos\n[2] - Privadas\nQual? "))
             if tipo == 1:
-                teste.ListaGrupos(NomePerfil)
-                teste.SeeMensagensGr(NomePerfil)
+                opcoes.ListaGrupos(NomePerfil)
+                opcoes.SeeMensagensGr(NomePerfil)
             if tipo == 2:
-                teste.ListaAmigos(NomePerfil)
-                teste.SeeMensagensPriv(NomePerfil)
+                opcoes.ListaAmigos(NomePerfil)
+                opcoes.SeeMensagensPriv(NomePerfil)
 
         if resp == 3: #enviar mensagem
             tipo = int(input("\nEnviar mensagens!\n[1] - Grupos\n[2] - Privadas\nQual? "))
             if tipo == 1:
-                teste.SendMensagemGr(NomePerfil)
+                opcoes.SendMensagemGr(NomePerfil)
             if tipo == 2:
-                teste.SendMensagemPriv(NomePerfil)
+                opcoes.SendMensagemPriv(NomePerfil)
 
         if resp == 4: #pedidos de amizade
-            lista = teste.VerListaPedidos(NomePerfil)
+            lista = opcoes.VerListaPedidos(NomePerfil)
             if lista is not None:
-                teste.FazerAmizade(NomePerfil)
+                opcoes.FazerAmizade(NomePerfil)
 
         if resp == 5: #mandar pedidos de amizade
-            teste.MandarPedidoAmigos(NomePerfil)
+            opcoes.MandarPedidoAmigos(NomePerfil)
 
         if resp == 6: #lista de grupos de amigos
-            teste.ListaAmigos(NomePerfil)
-            teste.ListaGrupos(NomePerfil)
+            opcoes.ListaAmigos(NomePerfil)
+            opcoes.ListaGrupos(NomePerfil)
 
         if resp == 7: #denunciar
-            teste.Denuncias(NomePerfil)
+            opcoes.Denuncias(NomePerfil)
 
         if resp == 8: #Criar e add pessoas
-            teste.CriaGrupo(NomePerfil)
-            teste.AddUsuGrupo(NomePerfil)
+            opcoes.CriaGrupo(NomePerfil)
+            opcoes.AddUsuGrupo(NomePerfil)
 
-        if resp == 9: 
-            teste.DesativaGrupo(NomePerfil)
+        if resp == 9: #desativar ou ativar grupo
+            tipo = int(input("\n[1] - Desativar\n[2] - Ativar\nQual? "))
+            if tipo == 1:
+                opcoes.DesativaGrupo(NomePerfil)
+            if tipo == 2:
+                opcoes.AtivaGrupo(NomePerfil)
 
         if resp == 10: #deletar grupo
-            teste.DeletaGrupo(NomePerfil)
+            opcoes.DeletaGrupo(NomePerfil)
 
         if resp == 11: #add pessoas
-            teste.AddUsuGrupo(NomePerfil)
+            opcoes.AddUsuGrupo(NomePerfil)
 
         if resp == 12: #remover pessoas
-            teste.RemoverUsuGrupo(NomePerfil)
+            opcoes.RemoverUsuGrupo(NomePerfil)
 
         if resp == 13: #participantes do grupo
-            teste.ParticipantesGrupo(NomePerfil)
+            opcoes.ParticipantesGrupo(NomePerfil)
 
         if resp == 14: #deletar mensagem
-            teste.DeletarMensagem(NomePerfil)
+            opcoes.DeletarMensagem(NomePerfil)
 
         if resp == 15: #alterar mensagem
-            teste.AlterarMensagem(NomePerfil)
+            opcoes.AlterarMensagem(NomePerfil)
+
+        if resp == 16:
+            opcoes.DesativaPerfil(NomePerfil)
+            break
 
         input("\npressione enter para voltar ao menu\n")
     
@@ -113,26 +121,26 @@ def MenuAdm(Nome):
             break
 
         if resp == 1:
-            teste.AddAdm()
+            opcoes.AddAdm()
 
         if resp == 2:
-            teste.ListaUsuarios()
+            opcoes.ListaUsuarios()
 
         if resp == 3:
-            teste.ListaGruposAdm()
+            opcoes.ListaGruposAdm()
 
         if resp == 4:
-            teste.MembrosGrupo()
+            opcoes.MembrosGrupo()
 
         if resp == 5:
             tipo = int(input("\n[1] - Grupos\n[2] - Privadas\nQual? "))
             if tipo == 1:
-                teste.DesativaGrupoAdm()
+                opcoes.DesativaGrupoAdm()
             if tipo == 2:
-                teste.DesativaUsu()
+                opcoes.DesativaUsu()
 
         if resp == 6:
-            teste.RemovePessoaGrupo()
+            opcoes.RemovePessoaGrupo()
 
         if resp == 7:
             while True:
@@ -145,30 +153,30 @@ def MenuAdm(Nome):
                     break
 
                 if consul == 1:
-                    teste.GrDenunciados()
-                    teste.PessoasDenunciadas()
+                    opcoes.GrDenunciados()
+                    opcoes.PessoasDenunciadas()
 
                 if consul == 2:
-                    teste.MotivosGrupos()
-                    teste.MotivosPessoas()
+                    opcoes.MotivosGrupos()
+                    opcoes.MotivosPessoas()
 
                 if consul == 3:
-                    teste.PercentualMsg()
+                    opcoes.PercentualMsg()
 
                 if consul == 4:
-                    teste.MaisAmigo()
+                    opcoes.MaisAmigo()
 
                 if consul == 5:
-                    teste.QuantiPessoasGrupo()
+                    opcoes.QuantiPessoasGrupo()
 
                 if consul == 6:
-                    teste.MaisGrupos()
+                    opcoes.MaisGrupos()
 
                 if consul == 7:
-                    teste.PessoaInativa()
+                    opcoes.PessoaInativa()
 
                 if consul == 8: 
-                    teste.TempoMsgPessoa()
+                    opcoes.TempoMsgPessoa()
 
                 input("\npressione enter para o menu de consultas")
 
