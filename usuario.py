@@ -590,17 +590,26 @@ def SendMensagemPriv(remetente, destinatario, conteudo): #mandar mensagem para p
         conn.commit()
 
         id_mensagem= cursor.lastrowid
-        cursor.execute(
-            "INSERT INTO CaixaMensagem (MsgID, UsuID) VALUES(?, ?)",
-            (id_mensagem, id_destino))
 
-        conn.commit()
+        if id_destino == id_remetente:
+            cursor.execute(
+                "INSERT INTO CaixaMensagem (MsgID, UsuID) VALUES(?, ?)",
+                (id_mensagem, id_destino))
+    
+            conn.commit()
+        else:
+            cursor.execute(
+                "INSERT INTO CaixaMensagem (MsgID, UsuID) VALUES(?, ?)",
+                (id_mensagem, id_destino))
 
-        cursor.execute(
-            "INSERT INTO CaixaMensagem (MsgID, UsuID, status) VALUES(?, ?, ?)",
-            (id_mensagem, id_remetente, 'Lida'))
-        
-        conn.commit()
+            conn.commit()
+
+
+            cursor.execute(
+                "INSERT INTO CaixaMensagem (MsgID, UsuID, status) VALUES(?, ?, ?)",
+                (id_mensagem, id_remetente, 'Lida'))
+            
+            conn.commit()
 
         print("certo")
         

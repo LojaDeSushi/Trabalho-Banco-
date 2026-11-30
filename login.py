@@ -124,23 +124,23 @@ def MenuAdm(Nome):
             opcoes.AddAdm()
 
         if resp == 2:
-            opcoes.ListaUsuarios()
+            opcoes.ListaUsuariosAdm()
 
         if resp == 3:
             opcoes.ListaGruposAdm()
 
         if resp == 4:
-            opcoes.MembrosGrupo()
+            opcoes.MembrosGrupoAdm()
 
         if resp == 5:
             tipo = int(input("\n[1] - Grupos\n[2] - Privadas\nQual? "))
             if tipo == 1:
                 opcoes.DesativaGrupoAdm()
             if tipo == 2:
-                opcoes.DesativaUsu()
+                opcoes.DesativaUsuAdm()
 
         if resp == 6:
-            opcoes.RemovePessoaGrupo()
+            opcoes.RemovePessoaGrupoAdm()
 
         if resp == 7:
             while True:

@@ -104,7 +104,6 @@ def DeletarMensagem(NomePerfil):
         else:
             return usuario.DeletaMensagem(NomePerfil, id_mensagem)
 
-
 def Denuncias(NomePerfil):
     print("--- Denunciar? ---\n")
     resp = int(input("[99] para voltar [1] para continuar: "))

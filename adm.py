@@ -196,7 +196,7 @@ def GrupoDenuncia():
         "FROM grupos g " \
         "JOIN denuncia d ON d.GrDenunciado = g.GrupoID " \
         "GROUP BY g.GrupoID, g.NomeGrupo " \
-        "HAVING quanti > 3 " \
+        "HAVING quanti >= 3 " \
         "ORDER BY quanti DESC")
 
         grupos = cursor.fetchall()
@@ -327,7 +327,7 @@ def MsgPessoaTempo(NomePerfil, Inicio, Fim):
         "LEFT JOIN CaixaMensagem cx ON cx.MsgID = m.MsgID AND cx.UsuID = ? " \
         "JOIN usuarios u ON u.UsuID = ? " \
         "WHERE (m.remetente = ? or cx.UsuID = ?) " \
-        "AND m.criado < ? " \
+        "AND m.criado <= ? " \
         "AND m.criado >= ? ", (id_usu, id_usu, id_usu, id_usu, Fim, Inicio))
 
         pessoa = cursor.fetchone()
@@ -368,7 +368,7 @@ def PessoasDenuncia():
         "FROM usuarios u " \
         "JOIN denuncia d ON d.denunciado = u.UsuID " \
         "GROUP BY u.UsuID, u.NomePerfil " \
-        "HAVING quanti > 3 " \
+        "HAVING quanti >= 3 " \
         "ORDER BY quanti DESC")
 
         pessoas = cursor.fetchall()
