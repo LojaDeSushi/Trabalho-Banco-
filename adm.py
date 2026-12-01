@@ -210,7 +210,7 @@ def GrupoDenuncia():
     conn.close()
 
 def ListaGrupos():
-    conn = conexao.conectionUsu()
+    conn = conexao.conectionAdm()
     cursor = conn.cursor()
     try:
         cursor.execute(
@@ -226,7 +226,7 @@ def ListaGrupos():
     conn.close()
 
 def ListaUsuarios():
-    conn = conexao.conection()
+    conn = conexao.conectionAdm()
     cursor = conn.cursor()
     try:
         cursor.execute("SELECT * FROM usuarios")
@@ -327,7 +327,7 @@ def MsgPessoaTempo(NomePerfil, Inicio, Fim):
         "LEFT JOIN CaixaMensagem cx ON cx.MsgID = m.MsgID AND cx.UsuID = ? " \
         "JOIN usuarios u ON u.UsuID = ? " \
         "WHERE (m.remetente = ? or cx.UsuID = ?) " \
-        "AND m.criado <= ? " \
+        "AND m.criado < ? " \
         "AND m.criado >= ? ", (id_usu, id_usu, id_usu, id_usu, Fim, Inicio))
 
         pessoa = cursor.fetchone()

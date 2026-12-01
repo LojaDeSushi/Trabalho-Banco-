@@ -111,8 +111,8 @@ def MenuOps(NomePerfil):
 def MenuAdm(Nome):
     print(f"\n-------- Pagina de {Nome} --------\n")
     while True:
-        print("[1] - Add Administrador\n[2] - Lista Usuários\n[3] - Lista Grupos\n[4]- Membros de Grupo\n[5]- Desativar\n" \
-        "[6]- Remover Pessoa Grupo\n[7] - Consultas\n[99] - Sair")
+        print("[1] - Add Administrador\n[2] - Lista Usuários\n[3] - Lista Grupos\n[4] - Membros de Grupo\n[5] - Desativar\n" \
+        "[6] - Remover Pessoa Grupo\n[7] - Consultas\n[99] - Sair")
 
         resp = int(input("Sua escolha: "))
         

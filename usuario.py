@@ -426,7 +426,7 @@ def ListaPedidosAmizade(NomePerfil): #lista de pedidos pedentes
 def MembrosGrupos(NomePerfil, NomeGrupo): #integrantes do grupo
     id_grupo = BuscaIdGrupo(NomeGrupo, NomePerfil)
 
-    conn = conexao.conection()
+    conn = conexao.conectionUsu()
     cursor = conn.cursor()
     try:
         cursor.execute("SELECT UsuID FROM UsuGrupo WHERE GrupoID = ?", (id_grupo,))

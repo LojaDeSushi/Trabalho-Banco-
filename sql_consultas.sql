@@ -85,5 +85,19 @@ WHERE (m.remetente = 7 or cx.UsuID = 7)
     AND m.criado >= '2026-11-16';
 
 
+-- Usuarios no banco de dados para a conexão de Adm e de Usuario:
+create user 'adm'@'localhost' identified by 'senhaAdm';
+create user 'usuario'@'localhost' identified by 'senhaUsu';
+
+
+grant all provileges on mensagem.* to 'adm'@'localhost';
+
+grant all privileges on mensagem.CaixaMensagem to 'usuario'@'localhost';
+grant all privileges on mensagem.UsuGrupo to 'usuario'@'localhost';
+grant all privileges on mensagem.mensagem to 'usuario'@'localhost';
+grant all privileges on mensagem.usuarios to 'usuario'@'localhost';
+grant all privileges on mensagem.grupos to 'usuario'@'localhost';
+grant select, insert on mensagem.denuncia to 'usuario'@'localhost';
+grant select, insert, update on mensagem.amigos to 'usuario'@'localhost';
 
 
